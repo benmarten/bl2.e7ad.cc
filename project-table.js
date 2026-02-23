@@ -3,14 +3,18 @@
 const fs = require('fs');
 const path = require('path');
 const { TEAM_NAME_ALIASES } = require('./team-aliases');
+const { loadModelConfig } = require('./model-config');
 
 const TABLE_PATH = process.env.TABLE_PATH || path.join(__dirname, 'data', 'current-season', 'current-table.json');
 const FIXTURES_PATH = process.env.FIXTURES_PATH || path.join(__dirname, 'data', 'current-season', 'fixtures-remaining.openligadb.json');
 const REPORT_DIR = process.env.REPORT_DIR || path.join(__dirname, 'data', 'current-season');
 const SIMS = Number(process.env.SIMS || 30000);
 const TOTAL_MATCHES = 34;
-const HOME_ADVANTAGE = Number(process.env.HOME_ADV || 1.12);
-const FORM_WEIGHT = Number(process.env.FORM_WEIGHT || 0.8);
+const MODEL_CONFIG = loadModelConfig({ baseDir: __dirname, env: process.env });
+const HOME_ADVANTAGE = MODEL_CONFIG.homeAdv;
+const FORM_WEIGHT = MODEL_CONFIG.formWeight;
+const POWER_TILT = MODEL_CONFIG.powerTilt;
+const XG_RATIO_CAP = MODEL_CONFIG.xgRatioCap;
 
 function readTable(filePath) {
   const rows = JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -56,13 +60,39 @@ function teamModel(table) {
     const att = FORM_WEIGHT * attRaw + (1 - FORM_WEIGHT);
     const def = FORM_WEIGHT * defRaw + (1 - FORM_WEIGHT);
     const remaining = Math.max(TOTAL_MATCHES - t.played, 0);
+    const ppg = t.played > 0 ? (t.points / t.played) : 0;
+    const gdpg = t.played > 0 ? ((t.gf - t.ga) / t.played) : 0;
     return {
       ...t,
       remaining,
       att,
       def,
+      ppg,
+      gdpg,
     };
   });
+}
+
+function buildPowerByTeam(teams) {
+  const mean = (arr) => arr.reduce((a, b) => a + b, 0) / (arr.length || 1);
+  const std = (arr) => {
+    const m = mean(arr);
+    const v = mean(arr.map((x) => (x - m) ** 2));
+    return Math.sqrt(v) || 1;
+  };
+  const ppgVals = teams.map((t) => t.ppg || 0);
+  const gdVals = teams.map((t) => t.gdpg || 0);
+  const meanPpg = mean(ppgVals);
+  const meanGd = mean(gdVals);
+  const stdPpg = std(ppgVals);
+  const stdGd = std(gdVals);
+  const map = new Map();
+  for (const t of teams) {
+    const ppgZ = ((t.ppg || 0) - meanPpg) / stdPpg;
+    const gdZ = ((t.gdpg || 0) - meanGd) / stdGd;
+    map.set(t.team, (0.65 * ppgZ) + (0.35 * gdZ));
+  }
+  return map;
 }
 
 function normalizeTeamName(name) {
@@ -142,6 +172,7 @@ function bar(prob, width = 24) {
 
 function simulateSeasonSynthetic(baseTeams) {
   const teams = baseTeams.map((t) => ({ ...t }));
+  const powerByTeam = buildPowerByTeam(teams);
   const remainingByTeam = new Map(teams.map((t) => [t.team, t.remaining]));
 
   while (true) {
@@ -165,8 +196,12 @@ function simulateSeasonSynthetic(baseTeams) {
       const home = Math.random() < 0.5 ? a : b;
       const away = home.team === a.team ? b : a;
 
-      const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * home.att * away.def);
-      const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * away.att * home.def);
+      const pHome = powerByTeam.get(home.team) || 0;
+      const pAway = powerByTeam.get(away.team) || 0;
+      const rawTilt = Math.exp(POWER_TILT * (pHome - pAway));
+      const tilt = Math.max(1 / XG_RATIO_CAP, Math.min(XG_RATIO_CAP, rawTilt));
+      const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * home.att * away.def * tilt);
+      const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * away.att * home.def / tilt);
       const gHome = poisson(lambdaHome);
       const gAway = poisson(lambdaAway);
 
@@ -195,6 +230,7 @@ function simulateSeasonSynthetic(baseTeams) {
 function simulateSeasonWithFixtures(baseTeams, fixtures) {
   const teams = baseTeams.map((t) => ({ ...t }));
   const byName = new Map(teams.map((t) => [t.team, t]));
+  const powerByTeam = buildPowerByTeam(teams);
 
   const ordered = [...fixtures].sort((a, b) => {
     if (a.round !== b.round) return a.round - b.round;
@@ -207,8 +243,12 @@ function simulateSeasonWithFixtures(baseTeams, fixtures) {
     const away = byName.get(f.away);
     if (!home || !away) continue;
 
-    const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * home.att * away.def);
-    const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * away.att * home.def);
+    const pHome = powerByTeam.get(home.team) || 0;
+    const pAway = powerByTeam.get(away.team) || 0;
+    const rawTilt = Math.exp(POWER_TILT * (pHome - pAway));
+    const tilt = Math.max(1 / XG_RATIO_CAP, Math.min(XG_RATIO_CAP, rawTilt));
+    const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * home.att * away.def * tilt);
+    const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * away.att * home.def / tilt);
     const gHome = poisson(lambdaHome);
     const gAway = poisson(lambdaAway);
 

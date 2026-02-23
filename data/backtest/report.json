@@ -1,0 +1,183 @@
+{
+  "generatedAt": "2026-02-23T21:03:45.807Z",
+  "seasons": [
+    "2bundesliga-2012-2013.json",
+    "2bundesliga-2013-2014.json",
+    "2bundesliga-2014-2015.json",
+    "2bundesliga-2015-2016.json",
+    "2bundesliga-2016-2017.json",
+    "2bundesliga-2017-2018.json",
+    "2bundesliga-2018-2019.json",
+    "2bundesliga-2020-2021.json",
+    "2bundesliga-2021-2022.json",
+    "2bundesliga-2022-2023.json",
+    "2bundesliga-2023-2024.json",
+    "2bundesliga-2024-2025.json"
+  ],
+  "objective": "min(logLoss + 0.12*rankMae)",
+  "minRoundRank": 10,
+  "maxRoundRank": 30,
+  "tried": 180,
+  "best": {
+    "cfg": {
+      "homeAdv": 1.12,
+      "formWeight": 0.55,
+      "powerTilt": 0.04,
+      "xgRatioCap": 1.6
+    },
+    "matches": 3425,
+    "logLoss": 1.0689944588838578,
+    "brier": 0.21519023226828873,
+    "hitRate": 0.4327007299270073,
+    "rankMae": 2.096267291669591,
+    "score": 1.3205465338842086
+  },
+  "top10": [
+    {
+      "cfg": {
+        "homeAdv": 1.12,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 1.6
+      },
+      "matches": 3425,
+      "logLoss": 1.0689944588838578,
+      "brier": 0.21519023226828873,
+      "hitRate": 0.4327007299270073,
+      "rankMae": 2.096267291669591,
+      "score": 1.3205465338842086
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.12,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2
+      },
+      "matches": 3425,
+      "logLoss": 1.0689944588838578,
+      "brier": 0.21519023226828873,
+      "hitRate": 0.4327007299270073,
+      "rankMae": 2.096267291669591,
+      "score": 1.3205465338842086
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.12,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2.4
+      },
+      "matches": 3425,
+      "logLoss": 1.0689944588838578,
+      "brier": 0.21519023226828873,
+      "hitRate": 0.4327007299270073,
+      "rankMae": 2.096267291669591,
+      "score": 1.3205465338842086
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.15,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 1.6
+      },
+      "matches": 3425,
+      "logLoss": 1.0691104368427884,
+      "brier": 0.21519354346433534,
+      "hitRate": 0.4327007299270073,
+      "rankMae": 2.095586618575125,
+      "score": 1.3205808310718035
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.15,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2
+      },
+      "matches": 3425,
+      "logLoss": 1.0691104368427884,
+      "brier": 0.21519354346433534,
+      "hitRate": 0.4327007299270073,
+      "rankMae": 2.095586618575125,
+      "score": 1.3205808310718035
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.15,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2.4
+      },
+      "matches": 3425,
+      "logLoss": 1.0691104368427884,
+      "brier": 0.21519354346433534,
+      "hitRate": 0.4327007299270073,
+      "rankMae": 2.095586618575125,
+      "score": 1.3205808310718035
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.1,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 1.6
+      },
+      "matches": 3425,
+      "logLoss": 1.0695966274595323,
+      "brier": 0.2153427452474253,
+      "hitRate": 0.4318248175182482,
+      "rankMae": 2.0928393658278717,
+      "score": 1.320737351358877
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.1,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2
+      },
+      "matches": 3425,
+      "logLoss": 1.0695966274595323,
+      "brier": 0.2153427452474253,
+      "hitRate": 0.4318248175182482,
+      "rankMae": 2.0928393658278717,
+      "score": 1.320737351358877
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.1,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2.4
+      },
+      "matches": 3425,
+      "logLoss": 1.0695966274595323,
+      "brier": 0.2153427452474253,
+      "hitRate": 0.4318248175182482,
+      "rankMae": 2.0928393658278717,
+      "score": 1.320737351358877
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.18,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 1.6
+      },
+      "matches": 3425,
+      "logLoss": 1.0705389122866675,
+      "brier": 0.2154954526822454,
+      "hitRate": 0.4335766423357664,
+      "rankMae": 2.09663569721041,
+      "score": 1.3221351959519168
+    }
+  ],
+  "defaults": {
+    "homeAdv": 1.12,
+    "formWeight": 0.8,
+    "powerTilt": 0.08,
+    "xgRatioCap": 2
+  }
+}

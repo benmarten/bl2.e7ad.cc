@@ -6,6 +6,7 @@ const { exec } = require('child_process');
 const { Hono } = require('hono');
 const { serve } = require('@hono/node-server');
 const { TEAM_NAME_ALIASES } = require('./team-aliases');
+const { loadModelConfig } = require('./model-config');
 
 const PORT = Number(process.env.PORT || 5000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -21,12 +22,14 @@ const STATE_PATH = path.join(DATA_DIR, 'refresh-state.json');
 const CURRENT_TABLE_PATH = path.join(__dirname, 'data', 'current-season', 'current-table.json');
 const REMAINING_FIXTURES_PATH = path.join(DATA_DIR, 'fixtures-remaining.openligadb.json');
 const ALL_FIXTURES_PATH = path.join(DATA_DIR, 'fixtures-all.openligadb.json');
+const BACKTEST_REPORT_PATH = path.join(__dirname, 'data', 'backtest', 'report.json');
 
-const HOME_ADVANTAGE = Number(process.env.HOME_ADV || 1.12);
-const FORM_WEIGHT = Number(process.env.FORM_WEIGHT || 0.8);
+const MODEL_CONFIG = loadModelConfig({ baseDir: __dirname, env: process.env });
+const HOME_ADVANTAGE = MODEL_CONFIG.homeAdv;
+const FORM_WEIGHT = MODEL_CONFIG.formWeight;
 const SCENARIO_SIMS = Number(process.env.SCENARIO_SIMS || 10000);
-const POWER_TILT = Number(process.env.POWER_TILT || 0.08);
-const XG_RATIO_CAP = Number(process.env.XG_RATIO_CAP || 2.0);
+const POWER_TILT = MODEL_CONFIG.powerTilt;
+const XG_RATIO_CAP = MODEL_CONFIG.xgRatioCap;
 const PI_LEVELS = [80, 90, 95];
 const REFRESH_TOKEN = String(process.env.REFRESH_TOKEN || '');
 const SNAPSHOT_SIMS = Number(process.env.SNAPSHOT_SIMS || 3000);
@@ -966,7 +969,7 @@ function getSelectedTeamPIByMatchday(currentTable, allFixtures, selectedTeam, st
   return { pLow, pHigh, maxMd };
 }
 
-function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtures, selectedTeam, scenario, matchdayFilter = 'all', piLevel = 95, overrideEntries = []) {
+function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtures, selectedTeam, scenario, matchdayFilter = 'all', piLevel = 95, overrideEntries = [], backtestReport = null) {
   const h = escapeHtml;
   const rows = Array.isArray(summaryDoc?.summary) ? summaryDoc.summary : [];
   const generatedAt = summaryDoc?.generatedAt || null;
@@ -1028,6 +1031,14 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   const chartColorByTeam = Object.fromEntries(
     (currentTable || []).map((t) => [t.team, TEAM_COLOR_OVERRIDES[teamKey(t.team)] || null])
   );
+
+  const backtestBest = backtestReport?.best || null;
+  const backtestSeasons = Number(backtestReport?.seasons?.length || 0);
+  const backtestGenerated = backtestReport?.generatedAt || null;
+  const backtestHitRate = Number(backtestBest?.hitRate || 0);
+  const backtestLogLoss = Number(backtestBest?.logLoss || 0);
+  const backtestBrier = Number(backtestBest?.brier || 0);
+  const backtestRankMae = Number(backtestBest?.rankMae || 0);
   const baseParams = { matchday: matchdayFilter, scenario, pi };
   const selectedTeamLabel = selectedTeam ? h(selectedTeam) : 'Alle Teams';
   const clearTeamHref = buildPageHref({ ...baseParams, team: '' }, overrideMap);
@@ -1038,21 +1049,21 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   const tableRows = rowsByExpectedPos
     .map((r, idx) => `
       <tr class="border-b border-slate-100 ${r.team === selectedTeam ? 'bg-blue-50' : ''}">
-        <td class="px-2 py-2">${idx + 1}.</td>
-        <td class="px-2 py-2">
+        <td class="px-2 py-2 whitespace-nowrap">${idx + 1}.</td>
+        <td class="hidden px-2 py-2 md:table-cell">
           ${iconUrlForTeam(r.team)
             ? `<img src="${h(iconUrlForTeam(r.team))}" alt="${h(r.team)}" class="h-6 w-6 rounded-full object-contain bg-white ring-1 ring-slate-200" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-700',textContent:'--'}))">`
             : '<span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-700">--</span>'}
         </td>
-        <td class="px-2 py-2 font-medium"><a class="hover:underline" href="${h(teamHref(r.team))}">${h(r.team)}</a></td>
-        <td class="px-2 py-2">${currentPosByTeam.get(r.team) || '-'} (${currentPtsByTeam.get(r.team) ?? '-'})</td>
-        <td class="px-2 py-2">${r.projectedRank || (idx + 1)}. <span class="text-slate-500">[${positionQuantile(r.positions, lowQ) || '-'}-${positionQuantile(r.positions, highQ) || '-'}]</span></td>
-        <td class="px-2 py-2">${r.avgPoints.toFixed(1)} <span class="text-slate-500">[${(r.pLow ?? r.p05).toFixed(1)}-${(r.pHigh ?? r.p95).toFixed(1)}]</span></td>
-        <td class="px-2 py-2">${fmtPct(r.p1)}</td>
-        <td class="px-2 py-2">${fmtPct(r.pTop2)}</td>
-        <td class="px-2 py-2">${fmtPct(r.pTop3)}</td>
-        <td class="px-2 py-2">${fmtPct(r.p16)}</td>
-        <td class="px-2 py-2">${fmtPct(r.p17_18)}</td>
+        <td class="px-2 py-2 font-medium whitespace-nowrap"><a class="hover:underline" href="${h(teamHref(r.team))}">${h(r.team)}</a></td>
+        <td class="px-2 py-2 whitespace-nowrap">${currentPosByTeam.get(r.team) || '-'} (${currentPtsByTeam.get(r.team) ?? '-'})</td>
+        <td class="px-2 py-2 whitespace-nowrap">${r.projectedRank || (idx + 1)}. <span class="text-slate-500">[${positionQuantile(r.positions, lowQ) || '-'}-${positionQuantile(r.positions, highQ) || '-'}]</span></td>
+        <td class="hidden px-2 py-2 whitespace-nowrap md:table-cell">${r.avgPoints.toFixed(1)} <span class="text-slate-500">[${(r.pLow ?? r.p05).toFixed(1)}-${(r.pHigh ?? r.p95).toFixed(1)}]</span></td>
+        <td class="hidden px-2 py-2 whitespace-nowrap lg:table-cell">${fmtPct(r.p1)}</td>
+        <td class="px-2 py-2 whitespace-nowrap">${fmtPct(r.pTop2)}</td>
+        <td class="hidden px-2 py-2 whitespace-nowrap md:table-cell">${fmtPct(r.pTop3)}</td>
+        <td class="hidden px-2 py-2 whitespace-nowrap lg:table-cell">${fmtPct(r.p16)}</td>
+        <td class="px-2 py-2 whitespace-nowrap">${fmtPct(r.p17_18)}</td>
       </tr>
     `)
     .join('');
@@ -1127,13 +1138,13 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
       return `
       <tr class="border-b border-slate-100 ${selectedOutcomeClass ? 'bg-slate-50' : ''}">
         <td class="px-2 py-2 whitespace-nowrap">${h(m.round)}</td>
-        <td class="px-2 py-2 whitespace-nowrap">${h(fmtDateTimeDE(m.date))}</td>
-        <td class="px-2 py-2 ${m.home === selectedTeam ? selectedOutcomeClass : ''}">${h(m.home)}</td>
-        <td class="px-2 py-2 ${m.away === selectedTeam ? selectedOutcomeClass : ''}">${h(m.away)}</td>
-        <td class="px-2 py-2 ${m.pHome === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pHome)}</td>
-        <td class="px-2 py-2 ${m.pDraw === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pDraw)}</td>
-        <td class="px-2 py-2 ${m.pAway === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pAway)}</td>
-        <td class="px-2 py-2">${m.xgHome.toFixed(2)} : ${m.xgAway.toFixed(2)}</td>
+        <td class="hidden px-2 py-2 whitespace-nowrap md:table-cell">${h(fmtDateTimeDE(m.date))}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${m.home === selectedTeam ? selectedOutcomeClass : ''}">${h(m.home)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${m.away === selectedTeam ? selectedOutcomeClass : ''}">${h(m.away)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${m.pHome === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pHome)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${m.pDraw === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pDraw)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${m.pAway === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pAway)}</td>
+        <td class="hidden px-2 py-2 whitespace-nowrap md:table-cell">${m.xgHome.toFixed(2)} : ${m.xgAway.toFixed(2)}</td>
         <td class="px-2 py-2">
           <div class="flex items-center gap-1">
             <a href="${h(hrefH)}" class="rounded px-2 py-1 text-xs font-semibold ${rowOverride === 'H' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">H</a>
@@ -1245,25 +1256,26 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
 
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 class="mb-3 text-lg font-semibold">Komplette Tabellenprognose</h2>
-        <div class="overflow-x-auto">
-        <table class="min-w-full text-sm">
-          <thead class="text-slate-700">
-            <tr class="border-b border-slate-200">
-              <th class="px-2 py-2 text-left font-semibold">#</th>
-              <th class="px-2 py-2 text-left font-semibold">Icon</th>
-              <th class="px-2 py-2 text-left font-semibold">Team</th>
-              <th class="px-2 py-2 text-left font-semibold">Aktuell (Platz/Punkte)</th>
-              <th class="px-2 py-2 text-left font-semibold">Erwartet</th>
-              <th class="px-2 py-2 text-left font-semibold">Ø Punkte</th>
-              <th class="px-2 py-2 text-left font-semibold">Platz 1</th>
-              <th class="px-2 py-2 text-left font-semibold">Top 2</th>
-              <th class="px-2 py-2 text-left font-semibold">Top 3</th>
-              <th class="px-2 py-2 text-left font-semibold">Relegation</th>
-              <th class="px-2 py-2 text-left font-semibold">Abstieg</th>
-            </tr>
-          </thead>
-          <tbody>${tableRows}</tbody>
-        </table>
+        <p class="mb-2 text-xs text-slate-500 md:hidden">Auf Mobilgeräten sind weniger Spalten sichtbar. Für alle Details nach rechts scrollen.</p>
+        <div class="max-w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
+        <table class="w-full text-sm md:min-w-[980px]">
+            <thead class="text-slate-700">
+              <tr class="border-b border-slate-200">
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">#</th>
+                <th class="hidden px-2 py-2 text-left font-semibold md:table-cell whitespace-nowrap">Icon</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Team</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Aktuell (Platz/Punkte)</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Erwartet</th>
+                <th class="hidden px-2 py-2 text-left font-semibold md:table-cell whitespace-nowrap">Ø Punkte</th>
+                <th class="hidden px-2 py-2 text-left font-semibold lg:table-cell whitespace-nowrap">Platz 1</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Top 2</th>
+                <th class="hidden px-2 py-2 text-left font-semibold md:table-cell whitespace-nowrap">Top 3</th>
+                <th class="hidden px-2 py-2 text-left font-semibold lg:table-cell whitespace-nowrap">Relegation</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Abstieg</th>
+              </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>
         </div>
       </section>
 
@@ -1340,19 +1352,19 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
           <button type="submit" class="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Spieltag anwenden</button>
         </form>
         <p class="mb-3 text-xs text-slate-500">Override direkt pro Spiel setzen: H = Heimsieg, D = Remis, A = Auswärtssieg, x = entfernen.</p>
-        <div class="overflow-x-auto">
-          <table class="min-w-full text-sm">
+        <div class="max-w-full overflow-x-auto [-webkit-overflow-scrolling:touch]">
+          <table class="w-full text-sm md:min-w-[920px]">
             <thead class="text-slate-700">
               <tr class="border-b border-slate-200">
-                <th class="px-2 py-2 text-left font-semibold">Spieltag</th>
-                <th class="px-2 py-2 text-left font-semibold">Anstoß</th>
-                <th class="px-2 py-2 text-left font-semibold">Heim</th>
-                <th class="px-2 py-2 text-left font-semibold">Auswärts</th>
-                <th class="px-2 py-2 text-left font-semibold">Heimsieg</th>
-                <th class="px-2 py-2 text-left font-semibold">Remis</th>
-                <th class="px-2 py-2 text-left font-semibold">Auswärtssieg</th>
-                <th class="px-2 py-2 text-left font-semibold">xG (H:A)</th>
-                <th class="px-2 py-2 text-left font-semibold">Override</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Spieltag</th>
+                <th class="hidden px-2 py-2 text-left font-semibold md:table-cell whitespace-nowrap">Anstoß</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Heim</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Auswärts</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Heimsieg</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Remis</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Auswärtssieg</th>
+                <th class="hidden px-2 py-2 text-left font-semibold md:table-cell whitespace-nowrap">xG (H:A)</th>
+                <th class="px-2 py-2 text-left font-semibold whitespace-nowrap">Override</th>
               </tr>
             </thead>
             <tbody>${matchRows}</tbody>
@@ -1397,6 +1409,14 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
 
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 class="mb-3 text-lg font-semibold">So wird berechnet</h2>
+        ${backtestBest ? `
+        <div class="mb-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+          <p class="font-semibold text-slate-900">Modellgüte (Backtest)</p>
+          <p class="mt-1">${h(backtestSeasons)} Saisons | Trefferquote (Top-1 1X2): <span class="font-semibold">${(backtestHitRate * 100).toFixed(1)}%</span> | LogLoss: <span class="font-semibold">${backtestLogLoss.toFixed(4)}</span> | Brier: <span class="font-semibold">${backtestBrier.toFixed(4)}</span> | Rank-MAE: <span class="font-semibold">${backtestRankMae.toFixed(2)}</span></p>
+          <p class="mt-1 text-slate-600">Bedeutung: Trefferquote zählt nur, ob der wahrscheinlichste Tipp richtig war. LogLoss/Brier bewerten zusätzlich, wie gut die Wahrscheinlichkeiten kalibriert sind (kleiner ist besser). Rank-MAE ist der mittlere Platzfehler in der Endtabelle.</p>
+          <p class="mt-1 text-slate-600">Stand Backtest: <span class="font-mono">${h(fmtDateTimeDE(backtestGenerated))}</span>.</p>
+        </div>
+        ` : ''}
         <form method="get" action="/" class="mb-3 flex flex-wrap items-end gap-2 rounded-md border border-slate-200 bg-slate-50 p-3">
           <div>
             <label class="mb-1 block text-sm text-slate-600">PI-Korridor</label>
@@ -1688,6 +1708,7 @@ app.get('/', (c) => {
   const currentTable = readJson(CURRENT_TABLE_PATH, []);
   const remainingFixtures = readJson(REMAINING_FIXTURES_PATH, []);
   const allFixtures = readJson(ALL_FIXTURES_PATH, []);
+  const backtestReport = readJson(BACKTEST_REPORT_PATH, null);
   const teams = (Array.isArray(currentTable) ? currentTable : []).map((t) => t.team);
   const rawTeam = c.req.query('team');
   const selectedTeam = rawTeam ? canonicalTeamName(rawTeam, teams) : null;
@@ -1713,7 +1734,8 @@ app.get('/', (c) => {
     queryScenario,
     queryMatchday,
     queryPi,
-    queryOverrideEntries
+    queryOverrideEntries,
+    backtestReport
   ));
 });
 

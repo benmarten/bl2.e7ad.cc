@@ -1,20 +1,182 @@
 [
-  { "team": "FC Schalke 04", "played": 23, "won": 14, "drawn": 4, "lost": 5, "gf": 33, "ga": 20, "points": 46 },
-  { "team": "SV Darmstadt 98", "played": 23, "won": 12, "drawn": 9, "lost": 2, "gf": 44, "ga": 25, "points": 45 },
-  { "team": "SV Elversberg", "played": 23, "won": 13, "drawn": 5, "lost": 5, "gf": 42, "ga": 25, "points": 44 },
-  { "team": "SC Paderborn 07", "played": 23, "won": 13, "drawn": 4, "lost": 6, "gf": 38, "ga": 26, "points": 43 },
-  { "team": "Hannover 96", "played": 23, "won": 12, "drawn": 6, "lost": 5, "gf": 41, "ga": 30, "points": 42 },
-  { "team": "1. FC Kaiserslautern", "played": 23, "won": 11, "drawn": 4, "lost": 8, "gf": 39, "ga": 33, "points": 37 },
-  { "team": "Hertha BSC", "played": 23, "won": 9, "drawn": 7, "lost": 7, "gf": 32, "ga": 28, "points": 34 },
-  { "team": "1. FC Nuernberg", "played": 23, "won": 8, "drawn": 6, "lost": 9, "gf": 30, "ga": 32, "points": 30 },
-  { "team": "Karlsruher SC", "played": 23, "won": 8, "drawn": 6, "lost": 9, "gf": 34, "ga": 43, "points": 30 },
-  { "team": "VfL Bochum", "played": 23, "won": 7, "drawn": 8, "lost": 8, "gf": 31, "ga": 28, "points": 29 },
-  { "team": "Arminia Bielefeld", "played": 23, "won": 7, "drawn": 6, "lost": 10, "gf": 36, "ga": 32, "points": 27 },
-  { "team": "Fortuna Duesseldorf", "played": 23, "won": 7, "drawn": 4, "lost": 12, "gf": 21, "ga": 33, "points": 25 },
-  { "team": "Eintracht Braunschweig", "played": 23, "won": 7, "drawn": 4, "lost": 12, "gf": 26, "ga": 40, "points": 25 },
-  { "team": "Holstein Kiel", "played": 23, "won": 6, "drawn": 6, "lost": 11, "gf": 28, "ga": 34, "points": 24 },
-  { "team": "Preussen Muenster", "played": 23, "won": 5, "drawn": 8, "lost": 10, "gf": 27, "ga": 35, "points": 23 },
-  { "team": "1. FC Magdeburg", "played": 23, "won": 7, "drawn": 2, "lost": 14, "gf": 34, "ga": 44, "points": 23 },
-  { "team": "Dynamo Dresden", "played": 23, "won": 5, "drawn": 7, "lost": 11, "gf": 32, "ga": 40, "points": 22 },
-  { "team": "SpVgg Greuther Fuerth", "played": 23, "won": 6, "drawn": 4, "lost": 13, "gf": 34, "ga": 54, "points": 22 }
+  {
+    "team": "FC Schalke 04",
+    "played": 23,
+    "won": 14,
+    "drawn": 4,
+    "lost": 5,
+    "gf": 33,
+    "ga": 20,
+    "points": 46
+  },
+  {
+    "team": "SV Darmstadt 98",
+    "played": 23,
+    "won": 12,
+    "drawn": 9,
+    "lost": 2,
+    "gf": 44,
+    "ga": 25,
+    "points": 45
+  },
+  {
+    "team": "SV 07 Elversberg",
+    "played": 23,
+    "won": 13,
+    "drawn": 5,
+    "lost": 5,
+    "gf": 42,
+    "ga": 25,
+    "points": 44
+  },
+  {
+    "team": "SC Paderborn 07",
+    "played": 23,
+    "won": 13,
+    "drawn": 4,
+    "lost": 6,
+    "gf": 38,
+    "ga": 26,
+    "points": 43
+  },
+  {
+    "team": "Hannover 96",
+    "played": 23,
+    "won": 12,
+    "drawn": 6,
+    "lost": 5,
+    "gf": 41,
+    "ga": 30,
+    "points": 42
+  },
+  {
+    "team": "1. FC Kaiserslautern",
+    "played": 23,
+    "won": 11,
+    "drawn": 4,
+    "lost": 8,
+    "gf": 39,
+    "ga": 33,
+    "points": 37
+  },
+  {
+    "team": "Hertha BSC",
+    "played": 23,
+    "won": 9,
+    "drawn": 7,
+    "lost": 7,
+    "gf": 32,
+    "ga": 28,
+    "points": 34
+  },
+  {
+    "team": "1. FC Nuernberg",
+    "played": 23,
+    "won": 8,
+    "drawn": 6,
+    "lost": 9,
+    "gf": 30,
+    "ga": 32,
+    "points": 30
+  },
+  {
+    "team": "Karlsruher SC",
+    "played": 23,
+    "won": 8,
+    "drawn": 6,
+    "lost": 9,
+    "gf": 34,
+    "ga": 43,
+    "points": 30
+  },
+  {
+    "team": "VfL Bochum",
+    "played": 23,
+    "won": 7,
+    "drawn": 8,
+    "lost": 8,
+    "gf": 31,
+    "ga": 28,
+    "points": 29
+  },
+  {
+    "team": "DSC Arminia Bielefeld",
+    "played": 23,
+    "won": 7,
+    "drawn": 6,
+    "lost": 10,
+    "gf": 36,
+    "ga": 32,
+    "points": 27
+  },
+  {
+    "team": "Fortuna Duesseldorf",
+    "played": 23,
+    "won": 7,
+    "drawn": 4,
+    "lost": 12,
+    "gf": 21,
+    "ga": 33,
+    "points": 25
+  },
+  {
+    "team": "Eintracht Braunschweig",
+    "played": 23,
+    "won": 7,
+    "drawn": 4,
+    "lost": 12,
+    "gf": 26,
+    "ga": 40,
+    "points": 25
+  },
+  {
+    "team": "Holstein Kiel",
+    "played": 23,
+    "won": 6,
+    "drawn": 6,
+    "lost": 11,
+    "gf": 28,
+    "ga": 34,
+    "points": 24
+  },
+  {
+    "team": "Preussen Muenster",
+    "played": 23,
+    "won": 5,
+    "drawn": 8,
+    "lost": 10,
+    "gf": 27,
+    "ga": 35,
+    "points": 23
+  },
+  {
+    "team": "1. FC Magdeburg",
+    "played": 23,
+    "won": 7,
+    "drawn": 2,
+    "lost": 14,
+    "gf": 34,
+    "ga": 44,
+    "points": 23
+  },
+  {
+    "team": "Dynamo Dresden",
+    "played": 23,
+    "won": 5,
+    "drawn": 7,
+    "lost": 11,
+    "gf": 32,
+    "ga": 40,
+    "points": 22
+  },
+  {
+    "team": "SpVgg Greuther Fuerth",
+    "played": 23,
+    "won": 6,
+    "drawn": 4,
+    "lost": 13,
+    "gf": 34,
+    "ga": 54,
+    "points": 22
+  }
 ]

@@ -261,7 +261,7 @@ function teamKey(name) {
   return normalizeTeamName(name).replace(/\bfc\b/g, 'fc').replace(/\s+/g, ' ').trim();
 }
 
-function buildTeamStrengths(currentTable) {
+function buildTeamStrengths(currentTable, allFixtures = null) {
   if (!Array.isArray(currentTable) || currentTable.length === 0) return new Map();
   const totalPlayed = currentTable.reduce((s, t) => s + Number(t.played || 0), 0);
   const totalGoals = currentTable.reduce((s, t) => s + Number(t.gf || 0), 0);
@@ -295,6 +295,30 @@ function buildTeamStrengths(currentTable) {
   const meanGdpg = mean(rows.map((r) => r.gdpg));
   const stdGdpg = std(rows.map((r) => r.gdpg));
 
+  const teamNames = rows.map((r) => r.team);
+  const splitMap = new Map(teamNames.map((t) => [t, { hp: 0, hg: 0, hga: 0, ap: 0, ag: 0, aga: 0 }]));
+  if (Array.isArray(allFixtures)) {
+    const normalized = canonicalizeAllFixtures(allFixtures, teamNames)
+      .filter((f) => f.finished && f.homeGoals !== null && f.awayGoals !== null);
+    for (const f of normalized) {
+      if (!splitMap.has(f.home) || !splitMap.has(f.away)) continue;
+      const hs = splitMap.get(f.home);
+      const as = splitMap.get(f.away);
+      hs.hp += 1;
+      hs.hg += f.homeGoals;
+      hs.hga += f.awayGoals;
+      as.ap += 1;
+      as.ag += f.awayGoals;
+      as.aga += f.homeGoals;
+    }
+  }
+  const totalHomePlayed = [...splitMap.values()].reduce((s, x) => s + x.hp, 0);
+  const totalAwayPlayed = [...splitMap.values()].reduce((s, x) => s + x.ap, 0);
+  const totalHomeGoals = [...splitMap.values()].reduce((s, x) => s + x.hg, 0);
+  const totalAwayGoals = [...splitMap.values()].reduce((s, x) => s + x.ag, 0);
+  const avgHomeGoals = totalHomePlayed > 0 ? (totalHomeGoals / totalHomePlayed) : (avgGoalsPerTeamGame * HOME_ADVANTAGE);
+  const avgAwayGoals = totalAwayPlayed > 0 ? (totalAwayGoals / totalAwayPlayed) : (avgGoalsPerTeamGame / HOME_ADVANTAGE);
+
   const byTeam = new Map();
   for (const t of rows) {
     const gfpg = t.gfpg;
@@ -304,10 +328,29 @@ function buildTeamStrengths(currentTable) {
     const shrink = t.played / (t.played + 8);
     const att = 1 + ((FORM_WEIGHT * attRaw + (1 - FORM_WEIGHT)) - 1) * shrink;
     const def = 1 + ((FORM_WEIGHT * defRaw + (1 - FORM_WEIGHT)) - 1) * shrink;
+    const sp = splitMap.get(t.team) || { hp: 0, hg: 0, hga: 0, ap: 0, ag: 0, aga: 0 };
+    const hAttRaw = (sp.hp > 0 ? (sp.hg / sp.hp) : avgHomeGoals) / (avgHomeGoals || 1.0);
+    const hDefRaw = (sp.hp > 0 ? (sp.hga / sp.hp) : avgAwayGoals) / (avgAwayGoals || 1.0);
+    const aAttRaw = (sp.ap > 0 ? (sp.ag / sp.ap) : avgAwayGoals) / (avgAwayGoals || 1.0);
+    const aDefRaw = (sp.ap > 0 ? (sp.aga / sp.ap) : avgHomeGoals) / (avgHomeGoals || 1.0);
+    const hShrink = sp.hp / (sp.hp + 6);
+    const aShrink = sp.ap / (sp.ap + 6);
+    const attHome = 1 + ((FORM_WEIGHT * hAttRaw + (1 - FORM_WEIGHT)) - 1) * hShrink;
+    const defHome = 1 + ((FORM_WEIGHT * hDefRaw + (1 - FORM_WEIGHT)) - 1) * hShrink;
+    const attAway = 1 + ((FORM_WEIGHT * aAttRaw + (1 - FORM_WEIGHT)) - 1) * aShrink;
+    const defAway = 1 + ((FORM_WEIGHT * aDefRaw + (1 - FORM_WEIGHT)) - 1) * aShrink;
     const ppgZ = (t.ppg - meanPpg) / stdPpg;
     const gdZ = (t.gdpg - meanGdpg) / stdGdpg;
     const power = 0.65 * ppgZ + 0.35 * gdZ;
-    byTeam.set(t.team, { att, def, power });
+    byTeam.set(t.team, {
+      att,
+      def,
+      attHome: Number.isFinite(attHome) ? attHome : att,
+      defHome: Number.isFinite(defHome) ? defHome : def,
+      attAway: Number.isFinite(attAway) ? attAway : att,
+      defAway: Number.isFinite(defAway) ? defAway : def,
+      power
+    });
   }
   byTeam.meta = { drawRate };
   return byTeam;
@@ -357,8 +400,8 @@ function matchProbabilities(lambdaHome, lambdaAway, maxGoals = 9) {
 function adjustedXG(hs, as) {
   const rawTilt = Math.exp(POWER_TILT * (hs.power - as.power));
   const tilt = Math.max(1 / XG_RATIO_CAP, Math.min(XG_RATIO_CAP, rawTilt));
-  const xgHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * hs.att * as.def * tilt);
-  const xgAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * as.att * hs.def / tilt);
+  const xgHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * (hs.attHome || hs.att) * (as.defAway || as.def) * tilt);
+  const xgAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * (as.attAway || as.att) * (hs.defHome || hs.def) / tilt);
   return { xgHome, xgAway, tilt };
 }
 
@@ -374,9 +417,9 @@ function forcedOutcomeByScenario(scenario, isHome) {
   return null;
 }
 
-function getNextMatchPredictions(currentTable, fixtures, selectedTeam = null, scenario = null, applyScenario = false, overrideMap = null) {
+function getNextMatchPredictions(currentTable, fixtures, allFixtures = null, selectedTeam = null, scenario = null, applyScenario = false, overrideMap = null) {
   if (!Array.isArray(currentTable) || !Array.isArray(fixtures)) return [];
-  const strengths = buildTeamStrengths(currentTable);
+  const strengths = buildTeamStrengths(currentTable, allFixtures);
   const teams = currentTable.map((t) => t.team);
   const upcoming = [...fixtures]
     .filter((m) => m && m.homeTeam && m.awayTeam)
@@ -541,9 +584,9 @@ function sortStandingRows(rows) {
   });
 }
 
-function scenarioSimulation(currentTable, fixtures, selectedTeam, scenario, overrideMap = null, sims = SCENARIO_SIMS, lowQ = 0.025, highQ = 0.975) {
+function scenarioSimulation(currentTable, fixtures, allFixtures, selectedTeam, scenario, overrideMap = null, sims = SCENARIO_SIMS, lowQ = 0.025, highQ = 0.975) {
   if (!selectedTeam || !scenario) return null;
-  const strengths = buildTeamStrengths(currentTable);
+  const strengths = buildTeamStrengths(currentTable, allFixtures);
   const teams = currentTable.map((t) => ({ ...t }));
   const teamNames = teams.map((t) => t.team);
   const canonicalFixtures = canonicalizeFixtures(fixtures, teamNames);
@@ -881,7 +924,7 @@ function getActualPositionHistory(currentTable, allFixtures) {
 
 function getProjectedPositionHistory(currentTable, allFixtures, startMd, selectedTeam = null, scenario = null, applyScenario = false, overrideMap = null) {
   const teams = currentTable.map((t) => t.team);
-  const strengths = buildTeamStrengths(currentTable);
+  const strengths = buildTeamStrengths(currentTable, allFixtures);
   const fxs = canonicalizeAllFixtures(allFixtures, teams).filter((f) => !f.finished && f.round > startMd);
   const byMd = new Map();
 
@@ -920,7 +963,7 @@ function getProjectedPositionHistory(currentTable, allFixtures, startMd, selecte
 
 function getSelectedTeamPIByMatchday(currentTable, allFixtures, selectedTeam, startMd, scenario = null, applyScenario = false, overrideMap = null, sims = 1500, lowQ = 0.025, highQ = 0.975) {
   const teams = currentTable.map((t) => t.team);
-  const strengths = buildTeamStrengths(currentTable);
+  const strengths = buildTeamStrengths(currentTable, allFixtures);
   const fxs = canonicalizeAllFixtures(allFixtures, teams).filter((f) => !f.finished && f.round > startMd);
   const maxMd = Math.max(startMd, ...fxs.map((f) => f.round), 34);
   const byMdSamples = new Map();
@@ -980,7 +1023,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   const overrideMap = parseOverrideEntries(overrideEntries);
   const liveSummary = simulateSummaryFromSnapshot(currentTable || [], remainingFixtures || [], selectedTeam, scenario, overrideMap, SNAPSHOT_SIMS, lowQ, highQ);
   const rowsSource = liveSummary || rows;
-  const nextMatchesAll = getNextMatchPredictions(currentTable || [], remainingFixtures || [], selectedTeam, scenario, true, overrideMap);
+  const nextMatchesAll = getNextMatchPredictions(currentTable || [], remainingFixtures || [], allFixtures || [], selectedTeam, scenario, true, overrideMap);
   const availableMatchdays = Array.from(new Set(
     nextMatchesAll.map((m) => parseMatchdayLabel(m.round)).filter((x) => Number.isFinite(x))
   )).sort((a, b) => a - b);
@@ -1036,6 +1079,11 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   const backtestSeasons = Number(backtestReport?.seasons?.length || 0);
   const backtestGenerated = backtestReport?.generatedAt || null;
   const backtestHitRate = Number(backtestBest?.hitRate || 0);
+  const backtestBalancedHitRate = Number(backtestBest?.balancedHitRate || 0);
+  const backtestEce = Number(backtestBest?.ece || 0);
+  const backtestSpearman = Number(backtestBest?.spearman || 0);
+  const backtestPairwise = Number(backtestBest?.pairwiseAcc || 0);
+  const backtestTop3Hit = Number(backtestBest?.top3Hit || 0);
   const backtestLogLoss = Number(backtestBest?.logLoss || 0);
   const backtestBrier = Number(backtestBest?.brier || 0);
   const backtestRankMae = Number(backtestBest?.rankMae || 0);
@@ -1159,7 +1207,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
     })
     .join('');
 
-  const scenarioResult = scenarioSimulation(currentTable || [], remainingFixtures || [], selectedTeam, scenario, overrideMap, SCENARIO_SIMS, lowQ, highQ);
+  const scenarioResult = scenarioSimulation(currentTable || [], remainingFixtures || [], allFixtures || [], selectedTeam, scenario, overrideMap, SCENARIO_SIMS, lowQ, highQ);
   const scenarioOptions = [
     { value: 'none', label: 'Kein Override (Basis)' },
     { value: 'win_all', label: scenarioLabel('win_all') },
@@ -1412,8 +1460,10 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
         ${backtestBest ? `
         <div class="mb-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
           <p class="font-semibold text-slate-900">Modellgüte (Backtest)</p>
-          <p class="mt-1">${h(backtestSeasons)} Saisons | Trefferquote (Top-1 1X2): <span class="font-semibold">${(backtestHitRate * 100).toFixed(1)}%</span> | LogLoss: <span class="font-semibold">${backtestLogLoss.toFixed(4)}</span> | Brier: <span class="font-semibold">${backtestBrier.toFixed(4)}</span> | Rank-MAE: <span class="font-semibold">${backtestRankMae.toFixed(2)}</span></p>
-          <p class="mt-1 text-slate-600">Bedeutung: Trefferquote zählt nur, ob der wahrscheinlichste Tipp richtig war. LogLoss/Brier bewerten zusätzlich, wie gut die Wahrscheinlichkeiten kalibriert sind (kleiner ist besser). Rank-MAE ist der mittlere Platzfehler in der Endtabelle.</p>
+          <p class="mt-1">${h(backtestSeasons)} Saisons | Balanced Hit-Rate: <span class="font-semibold">${(backtestBalancedHitRate * 100).toFixed(1)}%</span> | ECE: <span class="font-semibold">${backtestEce.toFixed(4)}</span> | Spearman: <span class="font-semibold">${backtestSpearman.toFixed(3)}</span> | Pairwise: <span class="font-semibold">${(backtestPairwise * 100).toFixed(1)}%</span> | Top3-Hit: <span class="font-semibold">${(backtestTop3Hit * 100).toFixed(1)}%</span></p>
+          <p class="mt-1">${h(backtestSeasons)} Saisons | LogLoss: <span class="font-semibold">${backtestLogLoss.toFixed(4)}</span> | Brier: <span class="font-semibold">${backtestBrier.toFixed(4)}</span> | Rank-MAE: <span class="font-semibold">${backtestRankMae.toFixed(2)}</span></p>
+          <p class="mt-1 text-slate-600">Interpretation: Balanced Hit-Rate mittelt getrennt über Heim/Remis/Auswärts. ECE misst Kalibrierung (näher an 0 besser). Spearman/Pairwise/Top3-Hit messen die Tabellenreihenfolge, nicht nur 1X2-Tipps. LogLoss/Brier bewerten Wahrscheinlichkeitsqualität (kleiner besser). Rank-MAE ist der mittlere Platzfehler.</p>
+          <p class="mt-1 text-slate-600">Zusatz: rohe Top-1 Trefferquote (ohne Klassengewichtung) = <span class="font-semibold">${(backtestHitRate * 100).toFixed(1)}%</span>.</p>
           <p class="mt-1 text-slate-600">Stand Backtest: <span class="font-mono">${h(fmtDateTimeDE(backtestGenerated))}</span>.</p>
         </div>
         ` : ''}

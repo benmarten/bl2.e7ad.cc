@@ -7,6 +7,7 @@ const { loadModelConfig } = require('./model-config');
 
 const TABLE_PATH = process.env.TABLE_PATH || path.join(__dirname, 'data', 'current-season', 'current-table.json');
 const FIXTURES_PATH = process.env.FIXTURES_PATH || path.join(__dirname, 'data', 'current-season', 'fixtures-remaining.openligadb.json');
+const ALL_FIXTURES_PATH = process.env.ALL_FIXTURES_PATH || path.join(__dirname, 'data', 'current-season', 'fixtures-all.openligadb.json');
 const REPORT_DIR = process.env.REPORT_DIR || path.join(__dirname, 'data', 'current-season');
 const SIMS = Number(process.env.SIMS || 30000);
 const TOTAL_MATCHES = 34;
@@ -44,13 +45,38 @@ function poisson(lambda) {
   return k - 1;
 }
 
-function teamModel(table) {
+function teamModel(table, allFixtures = null) {
   const totalPlayed = table.reduce((s, t) => s + t.played, 0);
   const totalGoals = table.reduce((s, t) => s + t.gf, 0);
   const avgGoalsPerTeamGameRaw = totalPlayed > 0 ? (totalGoals / totalPlayed) : 0;
   const avgGoalsPerTeamGame = Number.isFinite(avgGoalsPerTeamGameRaw) && avgGoalsPerTeamGameRaw > 0 ? avgGoalsPerTeamGameRaw : 1.35;
-  const avgHomeGoals = avgGoalsPerTeamGame * HOME_ADVANTAGE;
-  const avgAwayGoals = avgGoalsPerTeamGame / HOME_ADVANTAGE;
+  const teamNames = table.map((t) => t.team);
+  const splitMap = new Map(teamNames.map((t) => [t, { hp: 0, hg: 0, hga: 0, ap: 0, ag: 0, aga: 0 }]));
+  if (Array.isArray(allFixtures)) {
+    for (const f of allFixtures) {
+      if (!f || !f.finished) continue;
+      const home = f.homeTeam;
+      const away = f.awayTeam;
+      const gh = Number(f.homeGoals);
+      const ga = Number(f.awayGoals);
+      if (!splitMap.has(home) || !splitMap.has(away)) continue;
+      if (!Number.isFinite(gh) || !Number.isFinite(ga)) continue;
+      const hs = splitMap.get(home);
+      const as = splitMap.get(away);
+      hs.hp += 1;
+      hs.hg += gh;
+      hs.hga += ga;
+      as.ap += 1;
+      as.ag += ga;
+      as.aga += gh;
+    }
+  }
+  const totalHomePlayed = [...splitMap.values()].reduce((s, x) => s + x.hp, 0);
+  const totalAwayPlayed = [...splitMap.values()].reduce((s, x) => s + x.ap, 0);
+  const totalHomeGoals = [...splitMap.values()].reduce((s, x) => s + x.hg, 0);
+  const totalAwayGoals = [...splitMap.values()].reduce((s, x) => s + x.ag, 0);
+  const avgHomeGoals = totalHomePlayed > 0 ? (totalHomeGoals / totalHomePlayed) : (avgGoalsPerTeamGame * HOME_ADVANTAGE);
+  const avgAwayGoals = totalAwayPlayed > 0 ? (totalAwayGoals / totalAwayPlayed) : (avgGoalsPerTeamGame / HOME_ADVANTAGE);
 
   return table.map((t) => {
     const gfpg = t.played > 0 ? (t.gf / t.played) : 0;
@@ -62,11 +88,26 @@ function teamModel(table) {
     const remaining = Math.max(TOTAL_MATCHES - t.played, 0);
     const ppg = t.played > 0 ? (t.points / t.played) : 0;
     const gdpg = t.played > 0 ? ((t.gf - t.ga) / t.played) : 0;
+    const sp = splitMap.get(t.team) || { hp: 0, hg: 0, hga: 0, ap: 0, ag: 0, aga: 0 };
+    const hAttRaw = (sp.hp > 0 ? (sp.hg / sp.hp) : avgHomeGoals) / (avgHomeGoals || 1.0);
+    const hDefRaw = (sp.hp > 0 ? (sp.hga / sp.hp) : avgAwayGoals) / (avgAwayGoals || 1.0);
+    const aAttRaw = (sp.ap > 0 ? (sp.ag / sp.ap) : avgAwayGoals) / (avgAwayGoals || 1.0);
+    const aDefRaw = (sp.ap > 0 ? (sp.aga / sp.ap) : avgHomeGoals) / (avgHomeGoals || 1.0);
+    const hShrink = sp.hp / (sp.hp + 6);
+    const aShrink = sp.ap / (sp.ap + 6);
+    const attHome = 1 + ((FORM_WEIGHT * hAttRaw + (1 - FORM_WEIGHT)) - 1) * hShrink;
+    const defHome = 1 + ((FORM_WEIGHT * hDefRaw + (1 - FORM_WEIGHT)) - 1) * hShrink;
+    const attAway = 1 + ((FORM_WEIGHT * aAttRaw + (1 - FORM_WEIGHT)) - 1) * aShrink;
+    const defAway = 1 + ((FORM_WEIGHT * aDefRaw + (1 - FORM_WEIGHT)) - 1) * aShrink;
     return {
       ...t,
       remaining,
       att,
       def,
+      attHome: Number.isFinite(attHome) ? attHome : att,
+      defHome: Number.isFinite(defHome) ? defHome : def,
+      attAway: Number.isFinite(attAway) ? attAway : att,
+      defAway: Number.isFinite(defAway) ? defAway : def,
       ppg,
       gdpg,
     };
@@ -138,6 +179,30 @@ function readRemainingFixtures(filePath, teams) {
   return fixtures;
 }
 
+function readAllFixtures(filePath, teams) {
+  if (!fs.existsSync(filePath)) return null;
+  const rows = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  if (!Array.isArray(rows)) return null;
+
+  const teamsByNorm = new Map(teams.map((t) => [normalizeTeamName(t.team), t.team]));
+  const fixtures = [];
+  for (const row of rows) {
+    const homeRaw = row.homeTeam || row.team1?.teamName || row.team1 || row.home;
+    const awayRaw = row.awayTeam || row.team2?.teamName || row.team2 || row.away;
+    const home = mapTeamName(homeRaw, teamsByNorm);
+    const away = mapTeamName(awayRaw, teamsByNorm);
+    if (!home || !away || home === away) continue;
+    fixtures.push({
+      homeTeam: home,
+      awayTeam: away,
+      finished: Boolean(row.finished),
+      homeGoals: Number.isFinite(Number(row.homeGoals)) ? Number(row.homeGoals) : null,
+      awayGoals: Number.isFinite(Number(row.awayGoals)) ? Number(row.awayGoals) : null,
+    });
+  }
+  return fixtures;
+}
+
 function rankTable(teams) {
   return [...teams].sort((a, b) => {
     if (b.points !== a.points) return b.points - a.points;
@@ -200,8 +265,8 @@ function simulateSeasonSynthetic(baseTeams) {
       const pAway = powerByTeam.get(away.team) || 0;
       const rawTilt = Math.exp(POWER_TILT * (pHome - pAway));
       const tilt = Math.max(1 / XG_RATIO_CAP, Math.min(XG_RATIO_CAP, rawTilt));
-      const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * home.att * away.def * tilt);
-      const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * away.att * home.def / tilt);
+      const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * (home.attHome || home.att) * (away.defAway || away.def) * tilt);
+      const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * (away.attAway || away.att) * (home.defHome || home.def) / tilt);
       const gHome = poisson(lambdaHome);
       const gAway = poisson(lambdaAway);
 
@@ -247,8 +312,8 @@ function simulateSeasonWithFixtures(baseTeams, fixtures) {
     const pAway = powerByTeam.get(away.team) || 0;
     const rawTilt = Math.exp(POWER_TILT * (pHome - pAway));
     const tilt = Math.max(1 / XG_RATIO_CAP, Math.min(XG_RATIO_CAP, rawTilt));
-    const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * home.att * away.def * tilt);
-    const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * away.att * home.def / tilt);
+    const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * (home.attHome || home.att) * (away.defAway || away.def) * tilt);
+    const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * (away.attAway || away.att) * (home.defHome || home.def) / tilt);
     const gHome = poisson(lambdaHome);
     const gAway = poisson(lambdaAway);
 
@@ -272,7 +337,8 @@ function simulateSeasonWithFixtures(baseTeams, fixtures) {
 
 function main() {
   const raw = readTable(TABLE_PATH);
-  const baseTeams = teamModel(raw);
+  const allFixtures = readAllFixtures(ALL_FIXTURES_PATH, raw);
+  const baseTeams = teamModel(raw, allFixtures);
   const fixtures = readRemainingFixtures(FIXTURES_PATH, baseTeams);
   const names = baseTeams.map((t) => t.team);
   const posCounts = new Map();

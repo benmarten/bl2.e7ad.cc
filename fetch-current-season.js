@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const API_KEY = process.env.API_FOOTBALL_KEY || process.env.API_KEY;
 const API_BASE = 'https://v3.football.api-sports.io';
@@ -14,7 +15,7 @@ const SEASON = Number(process.env.API_SEASON || 2025);
 const OUT_DIR = process.env.API_OUT_DIR || path.join(__dirname, 'data', 'current-season');
 
 if (!API_KEY) {
-  console.error('Missing API key. Set API_FOOTBALL_KEY or API_KEY in .env');
+  console.error('Missing API key. Set API_FOOTBALL_KEY or API_KEY (checked .env and ../.env)');
   process.exit(1);
 }
 

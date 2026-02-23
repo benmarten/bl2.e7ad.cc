@@ -1,6 +1,12 @@
 {
-  "generatedAt": "2026-02-23T21:03:45.807Z",
+  "generatedAt": "2026-02-23T21:27:42.519Z",
   "seasons": [
+    "2bundesliga-2006-2007.json",
+    "2bundesliga-2007-2008.json",
+    "2bundesliga-2008-2009.json",
+    "2bundesliga-2009-2010.json",
+    "2bundesliga-2010-2011.json",
+    "2bundesliga-2011-2012.json",
     "2bundesliga-2012-2013.json",
     "2bundesliga-2013-2014.json",
     "2bundesliga-2014-2015.json",
@@ -8,128 +14,55 @@
     "2bundesliga-2016-2017.json",
     "2bundesliga-2017-2018.json",
     "2bundesliga-2018-2019.json",
+    "2bundesliga-2019-2020.json",
     "2bundesliga-2020-2021.json",
     "2bundesliga-2021-2022.json",
     "2bundesliga-2022-2023.json",
     "2bundesliga-2023-2024.json",
     "2bundesliga-2024-2025.json"
   ],
-  "objective": "min(logLoss + 0.12*rankMae)",
+  "objective": "min(logLoss + 0.10*rankMae + 0.35*ECE - 0.03*BalancedHit - 0.02*Pairwise - 0.02*Spearman - 0.015*Top3Hit)",
   "minRoundRank": 10,
   "maxRoundRank": 30,
   "tried": 180,
   "best": {
     "cfg": {
-      "homeAdv": 1.12,
+      "homeAdv": 1.1,
       "formWeight": 0.55,
       "powerTilt": 0.04,
       "xgRatioCap": 1.6
     },
-    "matches": 3425,
-    "logLoss": 1.0689944588838578,
-    "brier": 0.21519023226828873,
-    "hitRate": 0.4327007299270073,
-    "rankMae": 2.096267291669591,
-    "score": 1.3205465338842086
+    "matches": 5567,
+    "logLoss": 1.0721152168623849,
+    "brier": 0.21616719345263283,
+    "hitRate": 0.42428597089994613,
+    "balancedHitRate": 0.37845929614792895,
+    "ece": 0.007120136622297473,
+    "rankMae": 2.0439132018079387,
+    "spearman": 0.8483089779798512,
+    "pairwiseAcc": 0.8535482070036512,
+    "top3Hit": 0.7326649958228902,
+    "score": 1.2226176873395316
   },
   "top10": [
     {
       "cfg": {
-        "homeAdv": 1.12,
-        "formWeight": 0.55,
-        "powerTilt": 0.04,
-        "xgRatioCap": 1.6
-      },
-      "matches": 3425,
-      "logLoss": 1.0689944588838578,
-      "brier": 0.21519023226828873,
-      "hitRate": 0.4327007299270073,
-      "rankMae": 2.096267291669591,
-      "score": 1.3205465338842086
-    },
-    {
-      "cfg": {
-        "homeAdv": 1.12,
-        "formWeight": 0.55,
-        "powerTilt": 0.04,
-        "xgRatioCap": 2
-      },
-      "matches": 3425,
-      "logLoss": 1.0689944588838578,
-      "brier": 0.21519023226828873,
-      "hitRate": 0.4327007299270073,
-      "rankMae": 2.096267291669591,
-      "score": 1.3205465338842086
-    },
-    {
-      "cfg": {
-        "homeAdv": 1.12,
-        "formWeight": 0.55,
-        "powerTilt": 0.04,
-        "xgRatioCap": 2.4
-      },
-      "matches": 3425,
-      "logLoss": 1.0689944588838578,
-      "brier": 0.21519023226828873,
-      "hitRate": 0.4327007299270073,
-      "rankMae": 2.096267291669591,
-      "score": 1.3205465338842086
-    },
-    {
-      "cfg": {
-        "homeAdv": 1.15,
-        "formWeight": 0.55,
-        "powerTilt": 0.04,
-        "xgRatioCap": 1.6
-      },
-      "matches": 3425,
-      "logLoss": 1.0691104368427884,
-      "brier": 0.21519354346433534,
-      "hitRate": 0.4327007299270073,
-      "rankMae": 2.095586618575125,
-      "score": 1.3205808310718035
-    },
-    {
-      "cfg": {
-        "homeAdv": 1.15,
-        "formWeight": 0.55,
-        "powerTilt": 0.04,
-        "xgRatioCap": 2
-      },
-      "matches": 3425,
-      "logLoss": 1.0691104368427884,
-      "brier": 0.21519354346433534,
-      "hitRate": 0.4327007299270073,
-      "rankMae": 2.095586618575125,
-      "score": 1.3205808310718035
-    },
-    {
-      "cfg": {
-        "homeAdv": 1.15,
-        "formWeight": 0.55,
-        "powerTilt": 0.04,
-        "xgRatioCap": 2.4
-      },
-      "matches": 3425,
-      "logLoss": 1.0691104368427884,
-      "brier": 0.21519354346433534,
-      "hitRate": 0.4327007299270073,
-      "rankMae": 2.095586618575125,
-      "score": 1.3205808310718035
-    },
-    {
-      "cfg": {
         "homeAdv": 1.1,
         "formWeight": 0.55,
         "powerTilt": 0.04,
         "xgRatioCap": 1.6
       },
-      "matches": 3425,
-      "logLoss": 1.0695966274595323,
-      "brier": 0.2153427452474253,
-      "hitRate": 0.4318248175182482,
-      "rankMae": 2.0928393658278717,
-      "score": 1.320737351358877
+      "matches": 5567,
+      "logLoss": 1.0721152168623849,
+      "brier": 0.21616719345263283,
+      "hitRate": 0.42428597089994613,
+      "balancedHitRate": 0.37845929614792895,
+      "ece": 0.007120136622297473,
+      "rankMae": 2.0439132018079387,
+      "spearman": 0.8483089779798512,
+      "pairwiseAcc": 0.8535482070036512,
+      "top3Hit": 0.7326649958228902,
+      "score": 1.2226176873395316
     },
     {
       "cfg": {
@@ -138,12 +71,17 @@
         "powerTilt": 0.04,
         "xgRatioCap": 2
       },
-      "matches": 3425,
-      "logLoss": 1.0695966274595323,
-      "brier": 0.2153427452474253,
-      "hitRate": 0.4318248175182482,
-      "rankMae": 2.0928393658278717,
-      "score": 1.320737351358877
+      "matches": 5567,
+      "logLoss": 1.0721152168623849,
+      "brier": 0.21616719345263283,
+      "hitRate": 0.42428597089994613,
+      "balancedHitRate": 0.37845929614792895,
+      "ece": 0.007120136622297473,
+      "rankMae": 2.0439132018079387,
+      "spearman": 0.8483089779798512,
+      "pairwiseAcc": 0.8535482070036512,
+      "top3Hit": 0.7326649958228902,
+      "score": 1.2226176873395316
     },
     {
       "cfg": {
@@ -152,26 +90,150 @@
         "powerTilt": 0.04,
         "xgRatioCap": 2.4
       },
-      "matches": 3425,
-      "logLoss": 1.0695966274595323,
-      "brier": 0.2153427452474253,
-      "hitRate": 0.4318248175182482,
-      "rankMae": 2.0928393658278717,
-      "score": 1.320737351358877
+      "matches": 5567,
+      "logLoss": 1.0721152168623849,
+      "brier": 0.21616719345263283,
+      "hitRate": 0.42428597089994613,
+      "balancedHitRate": 0.37845929614792895,
+      "ece": 0.007120136622297473,
+      "rankMae": 2.0439132018079387,
+      "spearman": 0.8483089779798512,
+      "pairwiseAcc": 0.8535482070036512,
+      "top3Hit": 0.7326649958228902,
+      "score": 1.2226176873395316
     },
     {
       "cfg": {
-        "homeAdv": 1.18,
+        "homeAdv": 1.12,
         "formWeight": 0.55,
         "powerTilt": 0.04,
         "xgRatioCap": 1.6
       },
-      "matches": 3425,
-      "logLoss": 1.0705389122866675,
-      "brier": 0.2154954526822454,
-      "hitRate": 0.4335766423357664,
-      "rankMae": 2.09663569721041,
-      "score": 1.3221351959519168
+      "matches": 5567,
+      "logLoss": 1.0713147532987657,
+      "brier": 0.21598168437518478,
+      "hitRate": 0.4232081911262799,
+      "balancedHitRate": 0.37121648715154104,
+      "ece": 0.013219958909521625,
+      "rankMae": 2.0438075737531265,
+      "spearman": 0.8485496664603128,
+      "pairwiseAcc": 0.8535025183542014,
+      "top3Hit": 0.7326649958228902,
+      "score": 1.224154983044231
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.12,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2
+      },
+      "matches": 5567,
+      "logLoss": 1.0713147532987657,
+      "brier": 0.21598168437518478,
+      "hitRate": 0.4232081911262799,
+      "balancedHitRate": 0.37121648715154104,
+      "ece": 0.013219958909521625,
+      "rankMae": 2.0438075737531265,
+      "spearman": 0.8485496664603128,
+      "pairwiseAcc": 0.8535025183542014,
+      "top3Hit": 0.7326649958228902,
+      "score": 1.224154983044231
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.12,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2.4
+      },
+      "matches": 5567,
+      "logLoss": 1.0713147532987657,
+      "brier": 0.21598168437518478,
+      "hitRate": 0.4232081911262799,
+      "balancedHitRate": 0.37121648715154104,
+      "ece": 0.013219958909521625,
+      "rankMae": 2.0438075737531265,
+      "spearman": 0.8485496664603128,
+      "pairwiseAcc": 0.8535025183542014,
+      "top3Hit": 0.7326649958228902,
+      "score": 1.224154983044231
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.06,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 1.6
+      },
+      "matches": 5567,
+      "logLoss": 1.0758200232486064,
+      "brier": 0.21702503325135364,
+      "hitRate": 0.4133285432010059,
+      "balancedHitRate": 0.3794130471457886,
+      "ece": 0.006722100263706689,
+      "rankMae": 2.0401659911641765,
+      "spearman": 0.8487802117621408,
+      "pairwiseAcc": 0.8537401613041018,
+      "top3Hit": 0.7360066833751042,
+      "score": 1.225716458330996
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.06,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2
+      },
+      "matches": 5567,
+      "logLoss": 1.0758200232486064,
+      "brier": 0.21702503325135364,
+      "hitRate": 0.4133285432010059,
+      "balancedHitRate": 0.3794130471457886,
+      "ece": 0.006722100263706689,
+      "rankMae": 2.0401659911641765,
+      "spearman": 0.8487802117621408,
+      "pairwiseAcc": 0.8537401613041018,
+      "top3Hit": 0.7360066833751042,
+      "score": 1.225716458330996
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.06,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 2.4
+      },
+      "matches": 5567,
+      "logLoss": 1.0758200232486064,
+      "brier": 0.21702503325135364,
+      "hitRate": 0.4133285432010059,
+      "balancedHitRate": 0.3794130471457886,
+      "ece": 0.006722100263706689,
+      "rankMae": 2.0401659911641765,
+      "spearman": 0.8487802117621408,
+      "pairwiseAcc": 0.8537401613041018,
+      "top3Hit": 0.7360066833751042,
+      "score": 1.225716458330996
+    },
+    {
+      "cfg": {
+        "homeAdv": 1.15,
+        "formWeight": 0.55,
+        "powerTilt": 0.04,
+        "xgRatioCap": 1.6
+      },
+      "matches": 5567,
+      "logLoss": 1.071235214259595,
+      "brier": 0.21596410471633387,
+      "hitRate": 0.4248248607867792,
+      "balancedHitRate": 0.3654908032020708,
+      "ece": 0.022597437027193898,
+      "rankMae": 2.0417696170872213,
+      "spearman": 0.8486416191543052,
+      "pairwiseAcc": 0.8535398955524321,
+      "top3Hit": 0.7326649958228902,
+      "score": 1.2273229496002946
     }
   ],
   "defaults": {

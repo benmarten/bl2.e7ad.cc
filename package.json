@@ -6,7 +6,8 @@
     "fetch:remaining": "node fetch-remaining-fixtures-openligadb.js",
     "predict:table": "node project-table.js",
     "refresh:prediction": "npm run -s fetch:remaining && npm run -s predict:table",
-    "backtest:tune": "node scripts/backtest-tune.js"
+    "backtest:tune": "node scripts/backtest-tune.js",
+    "import:historical": "node scripts/import-historical-openligadb.js"
   },
   "dependencies": {
     "@hono/node-server": "^1.19.9",

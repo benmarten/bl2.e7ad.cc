@@ -1218,6 +1218,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   <title>2. Bundesliga Prognose</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="https://ua.e7ad.cc/script.js" data-website-id="b1361602-52df-47dc-b98c-8ee36da4505c"></script>
 </head>
 <body class="bg-slate-100 text-slate-900">
   <div class="mx-auto max-w-6xl px-4 py-6">
@@ -1229,7 +1230,6 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
             <p class="mt-2 text-sm text-slate-600">Stand: <span class="font-mono">${fmtDateTimeDE(generatedAt)}</span> (${TIME_ZONE})</p>
             <p class="mt-1 text-sm text-slate-600">Automatische Aktualisierung: Sonntag ${String(REFRESH_HOUR).padStart(2, '0')}:00 (${TIME_ZONE}) plus Nachholen beim Neustart.</p>
             <p class="mt-1 text-sm text-slate-600">Letzter Refresh: <span class="font-mono">${h(state?.lastStatus || 'n/a')}</span> | abgeschlossen: <span class="font-mono">${h(fmtDateTimeDE(state?.lastFinishedAt || null))}</span></p>
-            <p class="mt-1 text-sm text-slate-600"><a class="text-blue-700 hover:underline" href="https://ua.e7ad.cc/websites/b1361602-52df-47dc-b98c-8ee36da4505c" target="_blank" rel="noreferrer noopener">UA Dashboard</a></p>
           </div>
           <form method="get" action="/" class="w-full max-w-xs rounded-lg border border-slate-200 bg-slate-50 p-3 md:w-72">
             <p class="text-sm text-slate-600">Ausgewähltes Team: <span class="font-semibold">${selectedTeamLabel}</span></p>

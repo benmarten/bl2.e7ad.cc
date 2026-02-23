@@ -2,8 +2,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { TEAM_NAME_ALIASES } = require('./team-aliases');
 
-const TABLE_PATH = process.env.TABLE_PATH || path.join(__dirname, 'current-table.json');
+const TABLE_PATH = process.env.TABLE_PATH || path.join(__dirname, 'data', 'current-season', 'current-table.json');
 const FIXTURES_PATH = process.env.FIXTURES_PATH || path.join(__dirname, 'data', 'current-season', 'fixtures-remaining.openligadb.json');
 const REPORT_DIR = process.env.REPORT_DIR || path.join(__dirname, 'data', 'current-season');
 const SIMS = Number(process.env.SIMS || 30000);
@@ -14,7 +15,7 @@ const FORM_WEIGHT = Number(process.env.FORM_WEIGHT || 0.8);
 function readTable(filePath) {
   const rows = JSON.parse(fs.readFileSync(filePath, 'utf8'));
   if (!Array.isArray(rows) || rows.length !== 18) {
-    throw new Error('current-table.json must contain 18 teams.');
+    throw new Error('data/current-season/current-table.json must contain 18 teams.');
   }
   return rows.map((r) => ({
     team: r.team,
@@ -42,13 +43,14 @@ function poisson(lambda) {
 function teamModel(table) {
   const totalPlayed = table.reduce((s, t) => s + t.played, 0);
   const totalGoals = table.reduce((s, t) => s + t.gf, 0);
-  const avgGoalsPerTeamGame = totalGoals / totalPlayed;
+  const avgGoalsPerTeamGameRaw = totalPlayed > 0 ? (totalGoals / totalPlayed) : 0;
+  const avgGoalsPerTeamGame = Number.isFinite(avgGoalsPerTeamGameRaw) && avgGoalsPerTeamGameRaw > 0 ? avgGoalsPerTeamGameRaw : 1.35;
   const avgHomeGoals = avgGoalsPerTeamGame * HOME_ADVANTAGE;
   const avgAwayGoals = avgGoalsPerTeamGame / HOME_ADVANTAGE;
 
   return table.map((t) => {
-    const gfpg = t.gf / t.played;
-    const gapg = t.ga / t.played;
+    const gfpg = t.played > 0 ? (t.gf / t.played) : 0;
+    const gapg = t.played > 0 ? (t.ga / t.played) : 0;
     const attRaw = gfpg / avgGoalsPerTeamGame;
     const defRaw = gapg / avgGoalsPerTeamGame;
     const att = FORM_WEIGHT * attRaw + (1 - FORM_WEIGHT);
@@ -76,17 +78,7 @@ function normalizeTeamName(name) {
 function mapTeamName(rawName, teamsByNorm) {
   const norm = normalizeTeamName(rawName);
   if (teamsByNorm.has(norm)) return teamsByNorm.get(norm);
-
-  const aliases = new Map([
-    ['1 fc nurnberg', '1. FC Nuernberg'],
-    ['fortuna dusseldorf', 'Fortuna Duesseldorf'],
-    ['preussen munster', 'Preussen Muenster'],
-    ['spvgg greuther furth', 'SpVgg Greuther Fuerth'],
-    ['sv 07 elversberg', 'SV Elversberg'],
-    ['dsc arminia bielefeld', 'Arminia Bielefeld'],
-  ]);
-
-  const alias = aliases.get(norm);
+  const alias = TEAM_NAME_ALIASES[norm];
   if (alias) return alias;
   return null;
 }

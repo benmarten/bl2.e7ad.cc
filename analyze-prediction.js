@@ -18,7 +18,7 @@ const FULL_SEASONS = [
 ];
 
 function loadSeason(seasonFile) {
-  const filePath = path.join(__dirname, `2bundesliga-${seasonFile}.json`);
+  const filePath = path.join(__dirname, 'data', 'historical', `2bundesliga-${seasonFile}.json`);
   if (!fs.existsSync(filePath)) return null;
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }

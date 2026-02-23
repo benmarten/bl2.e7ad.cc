@@ -147,7 +147,7 @@ async function main() {
 
   // Load data for each season
   for (const season of seasonsToAnalyze) {
-    const cacheFile = path.join(__dirname, `2bundesliga-${season.name.replace('/', '-')}.json`);
+    const cacheFile = path.join(__dirname, 'data', 'historical', `2bundesliga-${season.name.replace('/', '-')}.json`);
 
     let matches;
     if (!forceRefresh && fs.existsSync(cacheFile)) {

@@ -5,6 +5,7 @@ const path = require('path');
 const { exec } = require('child_process');
 const { Hono } = require('hono');
 const { serve } = require('@hono/node-server');
+const { TEAM_NAME_ALIASES } = require('./team-aliases');
 
 const PORT = Number(process.env.PORT || 5000);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -17,7 +18,7 @@ const SERVER_BOOT_TS = Date.now();
 const DATA_DIR = path.join(__dirname, 'data', 'current-season');
 const SUMMARY_PATH = path.join(DATA_DIR, 'prediction-summary.json');
 const STATE_PATH = path.join(DATA_DIR, 'refresh-state.json');
-const CURRENT_TABLE_PATH = path.join(__dirname, 'current-table.json');
+const CURRENT_TABLE_PATH = path.join(__dirname, 'data', 'current-season', 'current-table.json');
 const REMAINING_FIXTURES_PATH = path.join(DATA_DIR, 'fixtures-remaining.openligadb.json');
 const ALL_FIXTURES_PATH = path.join(DATA_DIR, 'fixtures-all.openligadb.json');
 
@@ -26,6 +27,9 @@ const FORM_WEIGHT = Number(process.env.FORM_WEIGHT || 0.8);
 const SCENARIO_SIMS = Number(process.env.SCENARIO_SIMS || 10000);
 const POWER_TILT = Number(process.env.POWER_TILT || 0.08);
 const XG_RATIO_CAP = Number(process.env.XG_RATIO_CAP || 2.0);
+const PI_LEVELS = [80, 90, 95];
+const REFRESH_TOKEN = String(process.env.REFRESH_TOKEN || '');
+const SNAPSHOT_SIMS = Number(process.env.SNAPSHOT_SIMS || 3000);
 
 const TEAM_ICON_FALLBACKS = {
   'fc schalke 04': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2009/fussball/vereine/xxl/2.png',
@@ -197,6 +201,31 @@ function pctBar(prob) {
   </div>`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function jsonForScript(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function piBounds(level) {
+  const n = Number(level);
+  const l = PI_LEVELS.includes(n) ? n : 95;
+  const alpha = (1 - (l / 100)) / 2;
+  return { level: l, lowQ: alpha, highQ: 1 - alpha };
+}
+
 function rankCurrentTable(tableRows) {
   return [...tableRows].sort((a, b) => {
     if (b.points !== a.points) return b.points - a.points;
@@ -222,15 +251,7 @@ function canonicalTeamName(rawName, canonicalList) {
   const n = normalizeTeamName(rawName);
   const direct = canonicalList.find((t) => normalizeTeamName(t) === n);
   if (direct) return direct;
-  const aliases = new Map([
-    ['1 fc nurnberg', '1. FC Nuernberg'],
-    ['fortuna dusseldorf', 'Fortuna Duesseldorf'],
-    ['preussen munster', 'Preussen Muenster'],
-    ['spvgg greuther furth', 'SpVgg Greuther Fuerth'],
-    ['sv 07 elversberg', 'SV Elversberg'],
-    ['dsc arminia bielefeld', 'Arminia Bielefeld'],
-  ]);
-  return aliases.get(n) || null;
+  return TEAM_NAME_ALIASES[n] || null;
 }
 
 function teamKey(name) {
@@ -243,7 +264,8 @@ function buildTeamStrengths(currentTable) {
   const totalGoals = currentTable.reduce((s, t) => s + Number(t.gf || 0), 0);
   const totalDraws = currentTable.reduce((s, t) => s + Number(t.drawn || 0), 0) / 2;
   const totalMatches = totalPlayed / 2;
-  const avgGoalsPerTeamGame = totalGoals / totalPlayed;
+  const avgGoalsPerTeamGameRaw = totalPlayed > 0 ? (totalGoals / totalPlayed) : 0;
+  const avgGoalsPerTeamGame = Number.isFinite(avgGoalsPerTeamGameRaw) && avgGoalsPerTeamGameRaw > 0 ? avgGoalsPerTeamGameRaw : 1.35;
   const drawRate = totalMatches > 0 ? totalDraws / totalMatches : 0.27;
 
   const rows = currentTable.map((t) => {
@@ -349,7 +371,7 @@ function forcedOutcomeByScenario(scenario, isHome) {
   return null;
 }
 
-function getNextMatchPredictions(currentTable, fixtures, selectedTeam = null, scenario = null, applyScenario = false) {
+function getNextMatchPredictions(currentTable, fixtures, selectedTeam = null, scenario = null, applyScenario = false, overrideMap = null) {
   if (!Array.isArray(currentTable) || !Array.isArray(fixtures)) return [];
   const strengths = buildTeamStrengths(currentTable);
   const teams = currentTable.map((t) => t.team);
@@ -371,6 +393,13 @@ function getNextMatchPredictions(currentTable, fixtures, selectedTeam = null, sc
       if (applyScenario && (isHome || isAway) && scenario) {
         forced = forcedOutcomeByScenario(scenario, isHome);
       }
+      const forcedSingle = getOverrideForFixture({
+        round: m.round,
+        roundNum: parseMatchdayLabel(m.round),
+        home,
+        away
+      }, overrideMap);
+      if (forcedSingle) forced = forcedSingle;
       const model = forced || (() => {
         const { xgHome, xgAway } = adjustedXG(hs, as);
         const probs = matchProbabilities(xgHome, xgAway);
@@ -410,7 +439,9 @@ function canonicalizeFixtures(fixtures, teams) {
       const away = canonicalTeamName(m.awayTeam, teams);
       if (!home || !away) return null;
       return {
+        matchId: m.matchId || m.matchID || null,
         round: m.roundName || (m.round ? `${m.round}. Spieltag` : 'Spieltag'),
+        roundNum: extractRoundNumber(m.round || m.roundName),
         date: m.date || null,
         home,
         away,
@@ -418,6 +449,63 @@ function canonicalizeFixtures(fixtures, teams) {
     })
     .filter(Boolean)
     .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+}
+
+function fixtureKey(roundNum, home, away) {
+  return `${roundNum || 0}|${home || ''}|${away || ''}`;
+}
+
+function forcedOutcomeByAbsoluteResult(resultCode) {
+  if (resultCode === 'H') return { pHome: 1, pDraw: 0, pAway: 0, xgHome: 2, xgAway: 0 };
+  if (resultCode === 'A') return { pHome: 0, pDraw: 0, pAway: 1, xgHome: 0, xgAway: 2 };
+  if (resultCode === 'D') return { pHome: 0, pDraw: 1, pAway: 0, xgHome: 1, xgAway: 1 };
+  return null;
+}
+
+function getOverrideForFixture(fixture, overrideMap) {
+  if (!overrideMap || !(overrideMap instanceof Map) || overrideMap.size === 0) return null;
+  const key = fixtureKey(fixture.roundNum || fixture.round, fixture.home, fixture.away);
+  const res = overrideMap.get(key);
+  if (!res) return null;
+  return forcedOutcomeByAbsoluteResult(res);
+}
+
+function parseOverrideEntries(entries) {
+  const map = new Map();
+  const keyPattern = /^\d{1,2}\|[^|<>"'`]{1,80}\|[^|<>"'`]{1,80}$/;
+  for (const e of entries || []) {
+    const s = String(e || '');
+    if (s.length > 220) continue;
+    const i = s.lastIndexOf(':');
+    if (i <= 0) continue;
+    const key = s.slice(0, i);
+    const result = s.slice(i + 1);
+    if (!key) continue;
+    if (!keyPattern.test(key)) continue;
+    if (!['H', 'D', 'A'].includes(result)) continue;
+    map.set(key, result);
+  }
+  return map;
+}
+
+function toOverrideEntries(map) {
+  return [...(map || new Map()).entries()].map(([k, v]) => `${k}:${v}`);
+}
+
+function buildOverrideHref(baseParams, overrideMap, key, result) {
+  const m = new Map(overrideMap);
+  if (result === 'none') m.delete(key);
+  else m.set(key, result);
+  return buildPageHref(baseParams, m);
+}
+
+function buildPageHref(baseParams, overrideMap) {
+  const qs = new URLSearchParams();
+  Object.entries(baseParams).forEach(([k, v]) => {
+    if (v !== null && v !== undefined && String(v) !== '') qs.set(k, String(v));
+  });
+  for (const entry of toOverrideEntries(overrideMap)) qs.append('ov', entry);
+  return `/?${qs.toString()}`;
 }
 
 function poissonSample(lambda) {
@@ -450,7 +538,7 @@ function sortStandingRows(rows) {
   });
 }
 
-function scenarioSimulation(currentTable, fixtures, selectedTeam, scenario, sims = SCENARIO_SIMS) {
+function scenarioSimulation(currentTable, fixtures, selectedTeam, scenario, overrideMap = null, sims = SCENARIO_SIMS, lowQ = 0.025, highQ = 0.975) {
   if (!selectedTeam || !scenario) return null;
   const strengths = buildTeamStrengths(currentTable);
   const teams = currentTable.map((t) => ({ ...t }));
@@ -478,8 +566,12 @@ function scenarioSimulation(currentTable, fixtures, selectedTeam, scenario, sims
       const teamIsHome = f.home === selectedTeam;
       const teamIsAway = f.away === selectedTeam;
       const forced = (teamIsHome || teamIsAway) ? scenarioOutcomeForTeam(scenario, teamIsHome) : null;
+      const forcedSingle = getOverrideForFixture(f, overrideMap);
 
-      if (forced === 'win') {
+      if (forcedSingle) {
+        gHome = forcedSingle.xgHome;
+        gAway = forcedSingle.xgAway;
+      } else if (forced === 'win') {
         gHome = teamIsHome ? 2 : 0;
         gAway = teamIsHome ? 0 : 2;
       } else if (forced === 'lose') {
@@ -537,8 +629,8 @@ function scenarioSimulation(currentTable, fixtures, selectedTeam, scenario, sims
   return {
     sims: posResults.length,
     avgPts,
-    p05: ptsResults[Math.floor(0.05 * (ptsResults.length - 1))],
-    p95: ptsResults[Math.floor(0.95 * (ptsResults.length - 1))],
+    pLow: ptsResults[Math.floor(lowQ * (ptsResults.length - 1))],
+    pHigh: ptsResults[Math.floor(highQ * (ptsResults.length - 1))],
     bestPos,
     worstPos,
     pTop2: top2 / posResults.length,
@@ -644,6 +736,129 @@ function rankRows(rowsMap) {
   });
 }
 
+function percentile(sortedValues, q) {
+  if (!sortedValues.length) return null;
+  const idx = Math.max(0, Math.min(sortedValues.length - 1, Math.floor((sortedValues.length - 1) * q)));
+  return sortedValues[idx];
+}
+
+function getMaxFinishedRound(allFixtures, teams) {
+  const fxs = canonicalizeAllFixtures(allFixtures, teams);
+  return Math.max(0, ...fxs.filter((f) => f.finished).map((f) => f.round));
+}
+
+function buildSnapshotTable(currentTable, allFixtures, snapshotMd) {
+  const teams = currentTable.map((t) => t.team);
+  const rows = initStandingsFromTeams(teams);
+  const fxs = canonicalizeAllFixtures(allFixtures, teams)
+    .filter((f) => f.finished && f.round <= snapshotMd && f.homeGoals !== null && f.awayGoals !== null)
+    .sort((a, b) => a.round - b.round);
+
+  for (const f of fxs) applyResult(rows, f.home, f.away, f.homeGoals, f.awayGoals);
+  return rankRows(rows);
+}
+
+function buildFutureFixturesForSnapshot(currentTable, allFixtures, snapshotMd) {
+  const teams = currentTable.map((t) => t.team);
+  return canonicalizeAllFixtures(allFixtures, teams)
+    .filter((f) => f.round > snapshotMd)
+    .map((f) => ({
+      matchId: f.matchId || null,
+      round: f.round,
+      roundName: `${f.round}. Spieltag`,
+      date: f.date || null,
+      homeTeam: f.home,
+      awayTeam: f.away,
+      homeIcon: f.homeIcon || null,
+      awayIcon: f.awayIcon || null,
+      finished: f.finished,
+      homeGoals: f.homeGoals,
+      awayGoals: f.awayGoals
+    }));
+}
+
+function simulateSummaryFromSnapshot(snapshotTable, futureFixtures, selectedTeam, scenario, overrideMap = null, sims = SNAPSHOT_SIMS, lowQ = 0.025, highQ = 0.975) {
+  const teams = snapshotTable.map((t) => t.team);
+  const strengths = buildTeamStrengths(snapshotTable);
+  const fixtures = canonicalizeFixtures(futureFixtures, teams);
+  const posCounts = new Map();
+  const pointSamples = new Map();
+  for (const t of teams) {
+    posCounts.set(t, Array(teams.length).fill(0));
+    pointSamples.set(t, []);
+  }
+
+  for (let s = 0; s < sims; s += 1) {
+    const rows = snapshotTable.map((t) => ({ ...t }));
+    const byTeam = new Map(rows.map((t) => [t.team, t]));
+
+    for (const f of fixtures) {
+      const home = byTeam.get(f.home);
+      const away = byTeam.get(f.away);
+      const hs = strengths.get(f.home);
+      const as = strengths.get(f.away);
+      if (!home || !away || !hs || !as) continue;
+
+      const isHome = f.home === selectedTeam;
+      const isAway = f.away === selectedTeam;
+      const forcedScenario = (isHome || isAway) ? forcedOutcomeByScenario(scenario, isHome) : null;
+      const forcedSingle = getOverrideForFixture(f, overrideMap);
+
+      let gHome;
+      let gAway;
+      if (forcedSingle) {
+        gHome = forcedSingle.xgHome;
+        gAway = forcedSingle.xgAway;
+      } else if (forcedScenario) {
+        gHome = forcedScenario.xgHome;
+        gAway = forcedScenario.xgAway;
+      } else {
+        const { xgHome, xgAway } = adjustedXG(hs, as);
+        gHome = poissonSample(xgHome);
+        gAway = poissonSample(xgAway);
+      }
+
+      home.gf += gHome;
+      home.ga += gAway;
+      away.gf += gAway;
+      away.ga += gHome;
+      if (gHome > gAway) home.points += 3;
+      else if (gAway > gHome) away.points += 3;
+      else {
+        home.points += 1;
+        away.points += 1;
+      }
+    }
+
+    const ranked = sortStandingRows(rows);
+    ranked.forEach((r, idx) => {
+      posCounts.get(r.team)[idx] += 1;
+      pointSamples.get(r.team).push(r.points);
+    });
+  }
+
+  const summary = teams.map((team) => {
+    const counts = posCounts.get(team);
+    const samples = pointSamples.get(team).slice().sort((a, b) => a - b);
+    const p = (i) => counts[i] / sims;
+    return {
+      team,
+      avgPoints: samples.reduce((a, b) => a + b, 0) / samples.length,
+      pLow: percentile(samples, lowQ),
+      p50: percentile(samples, 0.50),
+      pHigh: percentile(samples, highQ),
+      p1: p(0),
+      pTop2: p(0) + p(1),
+      pTop3: p(0) + p(1) + p(2),
+      p16: p(15),
+      p17_18: p(16) + p(17),
+      pBottom3: p(15) + p(16) + p(17),
+      positions: counts.map((c, i) => ({ position: i + 1, prob: c / sims }))
+    };
+  });
+  return summary;
+}
+
 function getActualPositionHistory(currentTable, allFixtures) {
   const teams = currentTable.map((t) => t.team);
   const fxs = canonicalizeAllFixtures(allFixtures, teams).filter((f) => f.finished && f.homeGoals !== null && f.awayGoals !== null);
@@ -661,7 +876,7 @@ function getActualPositionHistory(currentTable, allFixtures) {
   return { byMd, currentMd };
 }
 
-function getProjectedPositionHistory(currentTable, allFixtures, startMd, selectedTeam = null, scenario = null, applyScenario = false) {
+function getProjectedPositionHistory(currentTable, allFixtures, startMd, selectedTeam = null, scenario = null, applyScenario = false, overrideMap = null) {
   const teams = currentTable.map((t) => t.team);
   const strengths = buildTeamStrengths(currentTable);
   const fxs = canonicalizeAllFixtures(allFixtures, teams).filter((f) => !f.finished && f.round > startMd);
@@ -681,8 +896,10 @@ function getProjectedPositionHistory(currentTable, allFixtures, startMd, selecte
       const forced = (applyScenario && (isHome || isAway) && scenario)
         ? forcedOutcomeByScenario(scenario, isHome)
         : null;
-      const { xgHome, xgAway } = forced || adjustedXG(hs, as);
-      const probs = forced || matchProbabilities(xgHome, xgAway);
+      const forcedSingle = getOverrideForFixture(f, overrideMap);
+      const applied = forcedSingle || forced;
+      const { xgHome, xgAway } = applied || adjustedXG(hs, as);
+      const probs = applied || matchProbabilities(xgHome, xgAway);
       h.played += 1;
       a.played += 1;
       h.gf += xgHome;
@@ -698,7 +915,7 @@ function getProjectedPositionHistory(currentTable, allFixtures, startMd, selecte
   return { byMd, maxMd };
 }
 
-function getSelectedTeamPIByMatchday(currentTable, allFixtures, selectedTeam, startMd, scenario = null, applyScenario = false, sims = 1500) {
+function getSelectedTeamPIByMatchday(currentTable, allFixtures, selectedTeam, startMd, scenario = null, applyScenario = false, overrideMap = null, sims = 1500, lowQ = 0.025, highQ = 0.975) {
   const teams = currentTable.map((t) => t.team);
   const strengths = buildTeamStrengths(currentTable);
   const fxs = canonicalizeAllFixtures(allFixtures, teams).filter((f) => !f.finished && f.round > startMd);
@@ -718,11 +935,13 @@ function getSelectedTeamPIByMatchday(currentTable, allFixtures, selectedTeam, st
         const forced = (applyScenario && (isHome || isAway) && scenario)
           ? forcedOutcomeByScenario(scenario, isHome)
           : null;
+        const forcedSingle = getOverrideForFixture(f, overrideMap);
         let gHome;
         let gAway;
-        if (forced) {
-          gHome = forced.xgHome;
-          gAway = forced.xgAway;
+        if (forcedSingle || forced) {
+          const use = forcedSingle || forced;
+          gHome = use.xgHome;
+          gAway = use.xgAway;
         } else {
           const { xgHome, xgAway } = adjustedXG(hs, as);
           gHome = poissonSample(xgHome);
@@ -736,27 +955,29 @@ function getSelectedTeamPIByMatchday(currentTable, allFixtures, selectedTeam, st
     }
   }
 
-  const p10 = new Map();
-  const p90 = new Map();
+  const pLow = new Map();
+  const pHigh = new Map();
   for (const [md, arr] of byMdSamples.entries()) {
     if (!arr.length) continue;
     arr.sort((a, b) => a - b);
-    p10.set(md, arr[Math.floor(0.10 * (arr.length - 1))]);
-    p90.set(md, arr[Math.floor(0.90 * (arr.length - 1))]);
+    pLow.set(md, arr[Math.floor(lowQ * (arr.length - 1))]);
+    pHigh.set(md, arr[Math.floor(highQ * (arr.length - 1))]);
   }
-  return { p10, p90, maxMd };
+  return { pLow, pHigh, maxMd };
 }
 
-function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtures, selectedTeam, scenario, matchdayFilter = 'all') {
+function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtures, selectedTeam, scenario, matchdayFilter = 'all', piLevel = 95, overrideEntries = []) {
+  const h = escapeHtml;
   const rows = Array.isArray(summaryDoc?.summary) ? summaryDoc.summary : [];
   const generatedAt = summaryDoc?.generatedAt || null;
-  const top2 = [...rows].sort((a, b) => b.pTop2 - a.pTop2);
-  const top3 = [...rows].sort((a, b) => b.pTop3 - a.pTop3);
-  const releg = [...rows].sort((a, b) => b.pBottom3 - a.pBottom3);
   const currentRanked = rankCurrentTable(currentTable || []);
   const currentPosByTeam = new Map(currentRanked.map((t, i) => [t.team, i + 1]));
   const currentPtsByTeam = new Map((currentTable || []).map((t) => [t.team, Number(t.points || 0)]));
-  const nextMatchesAll = getNextMatchPredictions(currentTable || [], remainingFixtures || [], selectedTeam, scenario, true);
+  const { level: pi, lowQ, highQ } = piBounds(piLevel);
+  const overrideMap = parseOverrideEntries(overrideEntries);
+  const liveSummary = simulateSummaryFromSnapshot(currentTable || [], remainingFixtures || [], selectedTeam, scenario, overrideMap, SNAPSHOT_SIMS, lowQ, highQ);
+  const rowsSource = liveSummary || rows;
+  const nextMatchesAll = getNextMatchPredictions(currentTable || [], remainingFixtures || [], selectedTeam, scenario, true, overrideMap);
   const availableMatchdays = Array.from(new Set(
     nextMatchesAll.map((m) => parseMatchdayLabel(m.round)).filter((x) => Number.isFinite(x))
   )).sort((a, b) => a - b);
@@ -767,14 +988,26 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
     return byTeam && byMd;
   }).slice(0, 60);
 
-  const rowsByExpectedPos = [...rows]
+  const actualHist = getActualPositionHistory(currentTable || [], allFixtures || []);
+  const projectedHist = getProjectedPositionHistory(currentTable || [], allFixtures || [], actualHist.currentMd || 0, selectedTeam, scenario, true, overrideMap);
+  const piHist = getSelectedTeamPIByMatchday(currentTable || [], allFixtures || [], selectedTeam, actualHist.currentMd || 0, scenario, true, overrideMap, 1500, lowQ, highQ);
+  const maxMd = Math.max(34, actualHist.currentMd || 0, projectedHist.maxMd || 34, piHist.maxMd || 34);
+  const finalProjectedMap = projectedHist.byMd.get(maxMd) || new Map();
+
+  const rowsByExpectedPos = [...rowsSource]
     .map((r) => {
       const expectedPos = Array.isArray(r.positions)
         ? r.positions.reduce((sum, p) => sum + (p.position * p.prob), 0)
         : null;
-      return { ...r, expectedPos };
+      const projectedRank = finalProjectedMap.get(r.team) || null;
+      return { ...r, expectedPos, projectedRank };
     })
-    .sort((a, b) => (a.expectedPos || 99) - (b.expectedPos || 99));
+    .sort((a, b) => {
+      const ar = a.projectedRank || 99;
+      const br = b.projectedRank || 99;
+      if (ar !== br) return ar - br;
+      return (a.expectedPos || 99) - (b.expectedPos || 99);
+    });
   const expectedPosByTeam = new Map(rowsByExpectedPos.map((r, i) => [r.team, i + 1]));
 
   const iconByTeam = new Map();
@@ -795,6 +1028,12 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   const chartColorByTeam = Object.fromEntries(
     (currentTable || []).map((t) => [t.team, TEAM_COLOR_OVERRIDES[teamKey(t.team)] || null])
   );
+  const baseParams = { matchday: matchdayFilter, scenario, pi };
+  const selectedTeamLabel = selectedTeam ? h(selectedTeam) : 'Alle Teams';
+  const clearTeamHref = buildPageHref({ ...baseParams, team: '' }, overrideMap);
+  function teamHref(team) {
+    return buildOverrideHref({ ...baseParams, team }, overrideMap, '0||', 'none');
+  }
 
   const tableRows = rowsByExpectedPos
     .map((r, idx) => `
@@ -802,49 +1041,53 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
         <td class="px-2 py-2">${idx + 1}.</td>
         <td class="px-2 py-2">
           ${iconUrlForTeam(r.team)
-            ? `<img src="${iconUrlForTeam(r.team)}" alt="${r.team}" class="h-6 w-6 rounded-full object-contain bg-white ring-1 ring-slate-200" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-700',textContent:'${(r.team || '?').slice(0,2).toUpperCase()}'}))">`
+            ? `<img src="${h(iconUrlForTeam(r.team))}" alt="${h(r.team)}" class="h-6 w-6 rounded-full object-contain bg-white ring-1 ring-slate-200" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-700',textContent:'--'}))">`
             : '<span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-bold text-slate-700">--</span>'}
         </td>
-        <td class="px-2 py-2 font-medium">${r.team}</td>
+        <td class="px-2 py-2 font-medium"><a class="hover:underline" href="${h(teamHref(r.team))}">${h(r.team)}</a></td>
         <td class="px-2 py-2">${currentPosByTeam.get(r.team) || '-'} (${currentPtsByTeam.get(r.team) ?? '-'})</td>
-        <td class="px-2 py-2">${idx + 1}.</td>
-        <td class="px-2 py-2">${r.avgPoints.toFixed(1)}</td>
-        <td class="px-2 py-2">${r.p05.toFixed(1)} - ${r.p95.toFixed(1)}</td>
+        <td class="px-2 py-2">${r.projectedRank || (idx + 1)}. <span class="text-slate-500">[${positionQuantile(r.positions, lowQ) || '-'}-${positionQuantile(r.positions, highQ) || '-'}]</span></td>
+        <td class="px-2 py-2">${r.avgPoints.toFixed(1)} <span class="text-slate-500">[${(r.pLow ?? r.p05).toFixed(1)}-${(r.pHigh ?? r.p95).toFixed(1)}]</span></td>
         <td class="px-2 py-2">${fmtPct(r.p1)}</td>
         <td class="px-2 py-2">${fmtPct(r.pTop2)}</td>
         <td class="px-2 py-2">${fmtPct(r.pTop3)}</td>
-        <td class="px-2 py-2">${fmtPct(r.pBottom3)}</td>
+        <td class="px-2 py-2">${fmtPct(r.p16)}</td>
+        <td class="px-2 py-2">${fmtPct(r.p17_18)}</td>
       </tr>
     `)
     .join('');
 
-  const top2Rows = top2
+  const top2Live = [...rowsSource].sort((a, b) => b.pTop2 - a.pTop2);
+  const top3Live = [...rowsSource].sort((a, b) => b.pTop3 - a.pTop3);
+  const relegLive = [...rowsSource].sort((a, b) => b.pBottom3 - a.pBottom3);
+
+  const top2Rows = top2Live
     .slice(0, 8)
     .map((r) => `
       <tr class="border-b border-slate-100">
-        <td class="px-2 py-2 ${r.team === selectedTeam ? 'font-bold' : 'font-medium'}">${r.team}</td>
+        <td class="px-2 py-2 ${r.team === selectedTeam ? 'font-bold' : 'font-medium'}">${h(r.team)}</td>
         <td class="px-2 py-2">${pctBar(r.pTop2)}</td>
         <td class="px-2 py-2">${fmtPct(r.pTop2)}</td>
       </tr>
     `)
     .join('');
 
-  const relegRows = releg
+  const relegRows = relegLive
     .slice(0, 8)
     .map((r) => `
       <tr class="border-b border-slate-100">
-        <td class="px-2 py-2 ${r.team === selectedTeam ? 'font-bold' : 'font-medium'}">${r.team}</td>
+        <td class="px-2 py-2 ${r.team === selectedTeam ? 'font-bold' : 'font-medium'}">${h(r.team)}</td>
         <td class="px-2 py-2">${pctBar(r.pBottom3)}</td>
         <td class="px-2 py-2">${fmtPct(r.pBottom3)}</td>
       </tr>
     `)
     .join('');
 
-  const top3Rows = top3
+  const top3Rows = top3Live
     .slice(0, 8)
     .map((r) => `
       <tr class="border-b border-slate-100">
-        <td class="px-2 py-2 ${r.team === selectedTeam ? 'font-bold' : 'font-medium'}">${r.team}</td>
+        <td class="px-2 py-2 ${r.team === selectedTeam ? 'font-bold' : 'font-medium'}">${h(r.team)}</td>
         <td class="px-2 py-2">${pctBar(r.pTop3)}</td>
         <td class="px-2 py-2">${fmtPct(r.pTop3)}</td>
       </tr>
@@ -854,6 +1097,15 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   const matchRows = nextMatches
     .map((m) => {
       const maxP = Math.max(m.pHome, m.pDraw, m.pAway);
+      const rowKey = fixtureKey(parseMatchdayLabel(m.round), m.home, m.away);
+      const rowOverride = overrideMap.get(rowKey) || null;
+      const overrideLabel = rowOverride === 'H'
+        ? 'Heimsieg'
+        : rowOverride === 'D'
+          ? 'Remis'
+          : rowOverride === 'A'
+            ? 'Auswärtssieg'
+            : '';
       const selectedIsHome = m.home === selectedTeam;
       const selectedIsAway = m.away === selectedTeam;
       let selectedOutcomeClass = '';
@@ -866,22 +1118,37 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
         else if (selectedBest === selectedLoss) selectedOutcomeClass = 'font-bold text-rose-700';
         else selectedOutcomeClass = 'font-bold text-amber-700';
       }
+      const baseParams = { team: selectedTeam || '', matchday: matchdayFilter, scenario, pi };
+      const hrefH = buildOverrideHref(baseParams, overrideMap, rowKey, 'H');
+      const hrefD = buildOverrideHref(baseParams, overrideMap, rowKey, 'D');
+      const hrefA = buildOverrideHref(baseParams, overrideMap, rowKey, 'A');
+      const hrefR = buildOverrideHref(baseParams, overrideMap, rowKey, 'none');
+
       return `
       <tr class="border-b border-slate-100 ${selectedOutcomeClass ? 'bg-slate-50' : ''}">
-        <td class="px-2 py-2 whitespace-nowrap">${m.round}</td>
-        <td class="px-2 py-2 whitespace-nowrap">${fmtDateTimeDE(m.date)}</td>
-        <td class="px-2 py-2 ${m.home === selectedTeam ? selectedOutcomeClass : ''}">${m.home}</td>
-        <td class="px-2 py-2 ${m.away === selectedTeam ? selectedOutcomeClass : ''}">${m.away}</td>
+        <td class="px-2 py-2 whitespace-nowrap">${h(m.round)}</td>
+        <td class="px-2 py-2 whitespace-nowrap">${h(fmtDateTimeDE(m.date))}</td>
+        <td class="px-2 py-2 ${m.home === selectedTeam ? selectedOutcomeClass : ''}">${h(m.home)}</td>
+        <td class="px-2 py-2 ${m.away === selectedTeam ? selectedOutcomeClass : ''}">${h(m.away)}</td>
         <td class="px-2 py-2 ${m.pHome === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pHome)}</td>
         <td class="px-2 py-2 ${m.pDraw === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pDraw)}</td>
         <td class="px-2 py-2 ${m.pAway === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pAway)}</td>
         <td class="px-2 py-2">${m.xgHome.toFixed(2)} : ${m.xgAway.toFixed(2)}</td>
+        <td class="px-2 py-2">
+          <div class="flex items-center gap-1">
+            <a href="${h(hrefH)}" class="rounded px-2 py-1 text-xs font-semibold ${rowOverride === 'H' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">H</a>
+            <a href="${h(hrefD)}" class="rounded px-2 py-1 text-xs font-semibold ${rowOverride === 'D' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-700'}">D</a>
+            <a href="${h(hrefA)}" class="rounded px-2 py-1 text-xs font-semibold ${rowOverride === 'A' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">A</a>
+            ${rowOverride ? `<a href="${h(hrefR)}" class="rounded px-2 py-1 text-xs font-semibold bg-slate-200 text-slate-700">x</a>` : ''}
+          </div>
+          ${rowOverride ? `<div class="mt-1 text-xs text-slate-500">${h(overrideLabel)}</div>` : ''}
+        </td>
       </tr>
     `;
     })
     .join('');
 
-  const scenarioResult = scenarioSimulation(currentTable || [], remainingFixtures || [], selectedTeam, scenario);
+  const scenarioResult = scenarioSimulation(currentTable || [], remainingFixtures || [], selectedTeam, scenario, overrideMap, SCENARIO_SIMS, lowQ, highQ);
   const scenarioOptions = [
     { value: 'none', label: 'Kein Override (Basis)' },
     { value: 'win_all', label: scenarioLabel('win_all') },
@@ -889,25 +1156,23 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
     { value: 'draw_all', label: scenarioLabel('draw_all') },
     { value: 'lose_all', label: scenarioLabel('lose_all') },
   ];
-  const teamOptions = (currentTable || [])
-    .map((t) => t.team)
-    .sort((a, b) => a.localeCompare(b))
-    .map((team) => `<option value="${team}" ${team === selectedTeam ? 'selected' : ''}>${team}</option>`)
-    .join('');
   const matchdayOptions = [
     `<option value="all" ${matchdayFilter === 'all' ? 'selected' : ''}>Alle Spieltage</option>`,
     ...availableMatchdays.map((md) => `<option value="${md}" ${String(md) === String(matchdayFilter) ? 'selected' : ''}>${md}. Spieltag</option>`),
   ].join('');
+  const piOptions = PI_LEVELS
+    .map((v) => `<option value="${v}" ${v === pi ? 'selected' : ''}>${v}%</option>`)
+    .join('');
   const scenarioOptionHtml = scenarioOptions
     .map((s) => `<option value="${s.value}" ${s.value === scenario ? 'selected' : ''}>${s.label}</option>`)
+    .join('');
+  const currentOverrideEntries = toOverrideEntries(overrideMap);
+  const overrideHiddenInputs = currentOverrideEntries
+    .map((ov) => `<input type="hidden" name="ov" value="${h(ov)}">`)
     .join('');
   const likelyLine = scenarioResult
     ? scenarioResult.likelyTop.map((x) => `${x.pos}. (${fmtPct(x.p)})`).join(', ')
     : '-';
-  const actualHist = getActualPositionHistory(currentTable || [], allFixtures || []);
-  const projectedHist = getProjectedPositionHistory(currentTable || [], allFixtures || [], actualHist.currentMd || 0, selectedTeam, scenario, true);
-  const piHist = getSelectedTeamPIByMatchday(currentTable || [], allFixtures || [], selectedTeam, actualHist.currentMd || 0, scenario, true);
-  const maxMd = Math.max(34, actualHist.currentMd || 0, projectedHist.maxMd || 34, piHist.maxMd || 34);
   const mdLabels = Array.from({ length: maxMd }, (_, i) => i + 1);
   const teamNames = [...(currentTable || [])].map((t) => t.team).sort((a, b) => a.localeCompare(b));
 
@@ -934,7 +1199,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
       const map = actualHist.byMd.get(md);
       return map ? (map.get(selectedTeam) ?? null) : null;
     }
-    return piHist.p10.get(md) ?? null;
+    return piHist.pLow.get(md) ?? null;
   });
   const piLower = mdLabels.map((md) => {
     if (md < (actualHist.currentMd || 0)) return null;
@@ -942,7 +1207,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
       const map = actualHist.byMd.get(md);
       return map ? (map.get(selectedTeam) ?? null) : null;
     }
-    return piHist.p90.get(md) ?? null;
+    return piHist.pHigh.get(md) ?? null;
   });
 
   return `<!doctype html>
@@ -958,10 +1223,24 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   <div class="mx-auto max-w-6xl px-4 py-6">
     <div class="grid gap-4">
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h1 class="text-2xl font-bold tracking-tight">2. Bundesliga Prognose</h1>
-        <p class="mt-2 text-sm text-slate-600">Stand: <span class="font-mono">${fmtDateTimeDE(generatedAt)}</span> (${TIME_ZONE})</p>
-        <p class="mt-1 text-sm text-slate-600">Automatische Aktualisierung: Sonntag ${String(REFRESH_HOUR).padStart(2, '0')}:00 (${TIME_ZONE}) plus Nachholen beim Neustart.</p>
-        <p class="mt-1 text-sm text-slate-600">Letzter Refresh: <span class="font-mono">${state?.lastStatus || 'n/a'}</span> | abgeschlossen: <span class="font-mono">${fmtDateTimeDE(state?.lastFinishedAt || null)}</span></p>
+        <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight"><a href="/" class="hover:underline">2. Bundesliga Prognose</a></h1>
+            <p class="mt-2 text-sm text-slate-600">Stand: <span class="font-mono">${fmtDateTimeDE(generatedAt)}</span> (${TIME_ZONE})</p>
+            <p class="mt-1 text-sm text-slate-600">Automatische Aktualisierung: Sonntag ${String(REFRESH_HOUR).padStart(2, '0')}:00 (${TIME_ZONE}) plus Nachholen beim Neustart.</p>
+            <p class="mt-1 text-sm text-slate-600">Letzter Refresh: <span class="font-mono">${h(state?.lastStatus || 'n/a')}</span> | abgeschlossen: <span class="font-mono">${h(fmtDateTimeDE(state?.lastFinishedAt || null))}</span></p>
+            <p class="mt-1 text-sm text-slate-600"><a class="text-blue-700 hover:underline" href="https://ua.e7ad.cc/websites/b1361602-52df-47dc-b98c-8ee36da4505c" target="_blank" rel="noreferrer noopener">UA Dashboard</a></p>
+          </div>
+          <form method="get" action="/" class="w-full max-w-xs rounded-lg border border-slate-200 bg-slate-50 p-3 md:w-72">
+            <p class="text-sm text-slate-600">Ausgewähltes Team: <span class="font-semibold">${selectedTeamLabel}</span></p>
+            <a href="${h(clearTeamHref)}" class="mt-2 inline-flex rounded-md bg-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-900 hover:bg-slate-300">Alle Teams</a>
+            <input type="hidden" name="matchday" value="${h(matchdayFilter)}" />
+            <input type="hidden" name="scenario" value="${h(scenario)}" />
+            <input type="hidden" name="team" value="${h(selectedTeam || '')}" />
+            <input type="hidden" name="pi" value="${pi}" />
+            ${overrideHiddenInputs}
+          </form>
+        </div>
       </section>
 
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -976,38 +1255,16 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
               <th class="px-2 py-2 text-left font-semibold">Aktuell (Platz/Punkte)</th>
               <th class="px-2 py-2 text-left font-semibold">Erwartet</th>
               <th class="px-2 py-2 text-left font-semibold">Ø Punkte</th>
-              <th class="px-2 py-2 text-left font-semibold">PI (P05-P95)</th>
               <th class="px-2 py-2 text-left font-semibold">Platz 1</th>
               <th class="px-2 py-2 text-left font-semibold">Top 2</th>
               <th class="px-2 py-2 text-left font-semibold">Top 3</th>
-              <th class="px-2 py-2 text-left font-semibold">Abstiegszone</th>
+              <th class="px-2 py-2 text-left font-semibold">Relegation</th>
+              <th class="px-2 py-2 text-left font-semibold">Abstieg</th>
             </tr>
           </thead>
           <tbody>${tableRows}</tbody>
         </table>
         </div>
-      </section>
-
-      <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 class="mb-3 text-lg font-semibold">Filter</h2>
-        <form method="get" action="/" class="grid gap-2 md:grid-cols-4">
-          <div>
-            <label class="mb-1 block text-sm text-slate-600">Mein Team</label>
-            <select name="team" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
-              ${teamOptions}
-            </select>
-          </div>
-          <div>
-            <label class="mb-1 block text-sm text-slate-600">Spieltag-Filter</label>
-            <select name="matchday" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
-              ${matchdayOptions}
-            </select>
-          </div>
-          <input type="hidden" name="scenario" value="${scenario}" />
-          <div class="md:col-span-2 flex items-end">
-            <button type="submit" class="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Filter anwenden</button>
-          </div>
-        </form>
       </section>
 
       <div class="grid gap-4 md:grid-cols-3">
@@ -1060,7 +1317,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
 
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 class="mb-3 text-lg font-semibold">Ranking-Chart: Aktuell vs. Projektion</h2>
-        <p class="mb-3 text-sm text-slate-600">x = Spieltag 1-34, y = Tabellenplatz (1 oben). Alle Teams: bis Spieltag ${actualHist.currentMd || 0} durchgezogen, danach Projektion gestrichelt. Für <span class="font-semibold">${selectedTeam || '-'}</span> zeigt das Band den Bereich P10-P90. Das gewählte Szenario wirkt direkt auf Chart + Nächste Spiel-Prognosen.</p>
+        <p class="mb-3 text-sm text-slate-600">x = Spieltag 1-34, y = Tabellenplatz (1 oben). Alle Teams: bis Spieltag ${actualHist.currentMd || 0} durchgezogen, danach Projektion gestrichelt. Für <span class="font-semibold">${h(selectedTeam || '-')}</span> zeigt das Band den gewählten PI-Korridor (${pi}%). Das gewählte Szenario wirkt direkt auf Chart + Nächste Spiel-Prognosen.</p>
         <div class="h-[380px]">
           <canvas id="rankingChart"></canvas>
         </div>
@@ -1068,7 +1325,21 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
 
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 class="mb-3 text-lg font-semibold">Nächste Spiel-Prognosen</h2>
-        <p class="mb-3 text-sm text-slate-600">Gefiltert nach Team <span class="font-semibold">${selectedTeam || 'Alle'}</span> und Spieltag <span class="font-semibold">${matchdayFilter === 'all' ? 'Alle' : `${matchdayFilter}. Spieltag`}</span>.</p>
+        <p class="mb-3 text-sm text-slate-600">Gefiltert nach Team <span class="font-semibold">${selectedTeamLabel}</span> und Spieltag <span class="font-semibold">${matchdayFilter === 'all' ? 'Alle' : `${matchdayFilter}. Spieltag`}</span>.</p>
+        <form method="get" action="/" class="mb-3 flex flex-wrap items-end gap-2">
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">Spieltag-Filter</label>
+            <select name="matchday" class="w-48 rounded-md border border-slate-300 px-3 py-2 text-sm">
+              ${matchdayOptions}
+            </select>
+          </div>
+          <input type="hidden" name="team" value="${h(selectedTeam || '')}" />
+          <input type="hidden" name="pi" value="${pi}" />
+          <input type="hidden" name="scenario" value="${h(scenario)}" />
+          ${overrideHiddenInputs}
+          <button type="submit" class="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Spieltag anwenden</button>
+        </form>
+        <p class="mb-3 text-xs text-slate-500">Override direkt pro Spiel setzen: H = Heimsieg, D = Remis, A = Auswärtssieg, x = entfernen.</p>
         <div class="overflow-x-auto">
           <table class="min-w-full text-sm">
             <thead class="text-slate-700">
@@ -1081,6 +1352,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
                 <th class="px-2 py-2 text-left font-semibold">Remis</th>
                 <th class="px-2 py-2 text-left font-semibold">Auswärtssieg</th>
                 <th class="px-2 py-2 text-left font-semibold">xG (H:A)</th>
+                <th class="px-2 py-2 text-left font-semibold">Override</th>
               </tr>
             </thead>
             <tbody>${matchRows}</tbody>
@@ -1088,9 +1360,10 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
         </div>
       </section>
 
+      ${selectedTeam ? `
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 class="mb-3 text-lg font-semibold">Szenario-Override pro Team</h2>
-        <p class="mb-3 text-sm text-slate-600">Team-Auswahl kommt aus dem globalen Filter oben: <span class="font-semibold">${selectedTeam || '-'}</span>.</p>
+        <p class="mb-3 text-sm text-slate-600">Team-Auswahl kommt aus dem globalen Filter oben: <span class="font-semibold">${h(selectedTeam)}</span>.</p>
         <form method="get" action="/" class="grid gap-3 md:grid-cols-4">
           <div>
             <label class="mb-1 block text-sm text-slate-600">Szenario</label>
@@ -1104,28 +1377,44 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
               <button type="submit" name="scenario" value="none" class="rounded-md bg-slate-200 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-300">Reset</button>
             </div>
           </div>
-          <input type="hidden" name="team" value="${selectedTeam || ''}" />
-          <input type="hidden" name="matchday" value="${matchdayFilter}" />
+          <input type="hidden" name="team" value="${h(selectedTeam)}" />
+          <input type="hidden" name="matchday" value="${h(matchdayFilter)}" />
+          <input type="hidden" name="pi" value="${pi}" />
+          ${overrideHiddenInputs}
         </form>
         ${scenarioResult ? `
         <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
-          <p><span class="font-semibold">${selectedTeam}</span> mit Szenario <span class="font-semibold">${scenarioLabel(scenario)}</span> (${scenarioResult.sims} Simulationen)</p>
+          <p><span class="font-semibold">${h(selectedTeam)}</span> mit Szenario <span class="font-semibold">${h(scenarioLabel(scenario))}</span> (${scenarioResult.sims} Simulationen)</p>
           <p class="mt-1">Aktuell: ${currentPosByTeam.get(selectedTeam) || '-'}., ${currentPtsByTeam.get(selectedTeam) ?? '-'} Punkte</p>
-          <p class="mt-1">Punkte: Ø ${scenarioResult.avgPts.toFixed(1)} | PI ${scenarioResult.p05.toFixed(1)} - ${scenarioResult.p95.toFixed(1)}</p>
+          <p class="mt-1">Punkte: Ø ${scenarioResult.avgPts.toFixed(1)} | PI ${scenarioResult.pLow.toFixed(1)} - ${scenarioResult.pHigh.toFixed(1)}</p>
           <p class="mt-1">Positionen: bestmöglich ${scenarioResult.bestPos}. | schlechtestmöglich ${scenarioResult.worstPos}. | häufigste ${likelyLine}</p>
           <p class="mt-1">Top 2: ${fmtPct(scenarioResult.pTop2)} | Top 3: ${fmtPct(scenarioResult.pTop3)} | Abstiegszone: ${fmtPct(scenarioResult.pBottom3)}</p>
           <p class="mt-2 text-slate-600">Hinweis: Das Szenario überschreibt nur die Spiele des gewählten Teams; alle anderen Teams werden weiter modellbasiert simuliert.</p>
         </div>
-        ` : '<p class="mt-3 text-sm text-slate-600">Wähle Team und Szenario, um Positionskorridore zu berechnen.</p>'}
+        ` : '<p class="mt-3 text-sm text-slate-600">Wähle ein Szenario, um Positionskorridore zu berechnen.</p>'}
       </section>
+      ` : ''}
 
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 class="mb-3 text-lg font-semibold">So wird berechnet</h2>
+        <form method="get" action="/" class="mb-3 flex flex-wrap items-end gap-2 rounded-md border border-slate-200 bg-slate-50 p-3">
+          <div>
+            <label class="mb-1 block text-sm text-slate-600">PI-Korridor</label>
+            <select name="pi" class="w-32 rounded-md border border-slate-300 px-3 py-2 text-sm">
+              ${piOptions}
+            </select>
+          </div>
+          <input type="hidden" name="team" value="${h(selectedTeam || '')}" />
+          <input type="hidden" name="matchday" value="${h(matchdayFilter)}" />
+          <input type="hidden" name="scenario" value="${h(scenario)}" />
+          ${overrideHiddenInputs}
+          <button type="submit" class="rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">PI anwenden</button>
+        </form>
         <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
           <li>Teamstärke aus aktuellen Ligadaten: Tore pro Spiel (Angriff) und Gegentore pro Spiel (Defensive), geglättet über <span class="font-mono">FORM_WEIGHT</span>.</li>
           <li>Match-Prognosen via Poisson-Modell: daraus entstehen Heimsieg/Remis/Auswärtssieg sowie xG-Schätzung.</li>
           <li>Tabellenwahrscheinlichkeiten aus Monte-Carlo-Simulationen: viele Saisondurchläufe mit dem realen Restspielplan.</li>
-          <li>PI (P05-P95) zeigt den 90%-Punkte-Korridor.</li>
+          <li>PI ist ein zentraler Prognosekorridor und konfigurierbar (80%, 90%, 95%).</li>
           <li>Delta vergleicht aktuellen Tabellenplatz mit erwarteter Endplatzierung.</li>
           <li>Szenario-Override wirkt nur auf das ausgewählte Team (z. B. „alle Heimspiele gewinnen“), Rest bleibt stochastisch modelliert.</li>
         </ul>
@@ -1150,14 +1439,14 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   </script>` : ''}
   <script>
     (function () {
-      const labels = ${JSON.stringify(mdLabels)};
-      const series = ${JSON.stringify(chartSeries)};
-      const selectedTeam = ${JSON.stringify(selectedTeam || null)};
-      const p10Series = ${JSON.stringify(piUpper)};
-      const p90Series = ${JSON.stringify(piLower)};
+      const labels = ${jsonForScript(mdLabels)};
+      const series = ${jsonForScript(chartSeries)};
+      const selectedTeam = ${jsonForScript(selectedTeam || null)};
+      const p05Series = ${jsonForScript(piUpper)};
+      const p95Series = ${jsonForScript(piLower)};
       const currentMd = ${Number(actualHist.currentMd || 0)};
-      const iconByTeam = ${JSON.stringify(chartIconByTeam)};
-      const colorByTeam = ${JSON.stringify(chartColorByTeam)};
+      const iconByTeam = ${jsonForScript(chartIconByTeam)};
+      const colorByTeam = ${jsonForScript(chartColorByTeam)};
 
       const ctx = document.getElementById('rankingChart');
       if (!ctx || !window.Chart) return;
@@ -1229,8 +1518,8 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
 
       if (selectedTeam) {
         datasets.push({
-          label: 'PI Obergrenze (P10)',
-          data: p10Series,
+          label: 'PI Obergrenze',
+          data: p05Series,
           borderColor: 'rgba(22, 101, 52, 0.25)',
           backgroundColor: 'rgba(22, 101, 52, 0.16)',
           pointRadius: 0,
@@ -1238,8 +1527,8 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
           fill: false
         });
         datasets.push({
-          label: 'PI Untergrenze (P90)',
-          data: p90Series,
+          label: 'PI Untergrenze',
+          data: p95Series,
           borderColor: 'rgba(22, 101, 52, 0.25)',
           backgroundColor: 'rgba(22, 101, 52, 0.16)',
           pointRadius: 0,
@@ -1379,6 +1668,15 @@ app.get('/api/summary', (c) => {
 });
 
 app.post('/refresh', async (c) => {
+  if (!REFRESH_TOKEN) {
+    return c.json({ ok: false, message: 'refresh disabled (missing REFRESH_TOKEN)' }, 403);
+  }
+  const auth = c.req.header('authorization') || '';
+  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const token = c.req.header('x-refresh-token') || bearer;
+  if (token !== REFRESH_TOKEN) {
+    return c.json({ ok: false, message: 'unauthorized' }, 401);
+  }
   if (refreshRunning) return c.json({ ok: false, message: 'refresh already running' }, 409);
   runRefresh('manual');
   return c.json({ ok: true });
@@ -1390,14 +1688,33 @@ app.get('/', (c) => {
   const currentTable = readJson(CURRENT_TABLE_PATH, []);
   const remainingFixtures = readJson(REMAINING_FIXTURES_PATH, []);
   const allFixtures = readJson(ALL_FIXTURES_PATH, []);
-  const queryTeam = c.req.query('team');
-  const queryScenario = c.req.query('scenario') || 'none';
-  const queryMatchday = c.req.query('matchday') || 'all';
-  const selectedTeam = queryTeam || (Array.isArray(currentTable) && currentTable[0]?.team) || null;
+  const teams = (Array.isArray(currentTable) ? currentTable : []).map((t) => t.team);
+  const rawTeam = c.req.query('team');
+  const selectedTeam = rawTeam ? canonicalTeamName(rawTeam, teams) : null;
+  const rawScenario = c.req.query('scenario') || 'none';
+  const allowedScenarios = new Set(['none', 'win_all', 'win_home_draw_away', 'draw_all', 'lose_all']);
+  const queryScenario = allowedScenarios.has(rawScenario) ? rawScenario : 'none';
+  const rawMatchday = c.req.query('matchday') || 'all';
+  const matchdayNum = Number(rawMatchday);
+  const queryMatchday = rawMatchday === 'all' ? 'all' : (Number.isInteger(matchdayNum) && matchdayNum >= 1 && matchdayNum <= 34 ? String(matchdayNum) : 'all');
+  const queryPi = String(piBounds(c.req.query('pi') || '95').level);
+  const url = new URL(c.req.url);
+  const queryOverrideEntries = url.searchParams.getAll('ov').slice(0, 400);
   if (!summary) {
     return c.html('<h1>Noch keine Prognosedaten</h1><p>Bitte zuerst `npm run refresh:prediction` ausführen.</p>', 503);
   }
-  return c.html(renderPage(summary, state, currentTable, remainingFixtures, allFixtures, selectedTeam, queryScenario, queryMatchday));
+  return c.html(renderPage(
+    summary,
+    state,
+    currentTable,
+    remainingFixtures,
+    allFixtures,
+    selectedTeam,
+    queryScenario,
+    queryMatchday,
+    queryPi,
+    queryOverrideEntries
+  ));
 });
 
 serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) => {

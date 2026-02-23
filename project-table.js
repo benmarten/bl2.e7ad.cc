@@ -1,0 +1,378 @@
+#!/usr/bin/env node
+
+const fs = require('fs');
+const path = require('path');
+
+const TABLE_PATH = process.env.TABLE_PATH || path.join(__dirname, 'current-table.json');
+const FIXTURES_PATH = process.env.FIXTURES_PATH || path.join(__dirname, 'data', 'current-season', 'fixtures-remaining.openligadb.json');
+const REPORT_DIR = process.env.REPORT_DIR || path.join(__dirname, 'data', 'current-season');
+const SIMS = Number(process.env.SIMS || 30000);
+const TOTAL_MATCHES = 34;
+const HOME_ADVANTAGE = Number(process.env.HOME_ADV || 1.12);
+const FORM_WEIGHT = Number(process.env.FORM_WEIGHT || 0.8);
+
+function readTable(filePath) {
+  const rows = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  if (!Array.isArray(rows) || rows.length !== 18) {
+    throw new Error('current-table.json must contain 18 teams.');
+  }
+  return rows.map((r) => ({
+    team: r.team,
+    played: Number(r.played),
+    won: Number(r.won),
+    drawn: Number(r.drawn),
+    lost: Number(r.lost),
+    gf: Number(r.gf),
+    ga: Number(r.ga),
+    points: Number(r.points),
+  }));
+}
+
+function poisson(lambda) {
+  const L = Math.exp(-lambda);
+  let k = 0;
+  let p = 1;
+  do {
+    k += 1;
+    p *= Math.random();
+  } while (p > L);
+  return k - 1;
+}
+
+function teamModel(table) {
+  const totalPlayed = table.reduce((s, t) => s + t.played, 0);
+  const totalGoals = table.reduce((s, t) => s + t.gf, 0);
+  const avgGoalsPerTeamGame = totalGoals / totalPlayed;
+  const avgHomeGoals = avgGoalsPerTeamGame * HOME_ADVANTAGE;
+  const avgAwayGoals = avgGoalsPerTeamGame / HOME_ADVANTAGE;
+
+  return table.map((t) => {
+    const gfpg = t.gf / t.played;
+    const gapg = t.ga / t.played;
+    const attRaw = gfpg / avgGoalsPerTeamGame;
+    const defRaw = gapg / avgGoalsPerTeamGame;
+    const att = FORM_WEIGHT * attRaw + (1 - FORM_WEIGHT);
+    const def = FORM_WEIGHT * defRaw + (1 - FORM_WEIGHT);
+    const remaining = Math.max(TOTAL_MATCHES - t.played, 0);
+    return {
+      ...t,
+      remaining,
+      att,
+      def,
+    };
+  });
+}
+
+function normalizeTeamName(name) {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ß/g, 'ss')
+    .replace(/[^a-zA-Z0-9]+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function mapTeamName(rawName, teamsByNorm) {
+  const norm = normalizeTeamName(rawName);
+  if (teamsByNorm.has(norm)) return teamsByNorm.get(norm);
+
+  const aliases = new Map([
+    ['1 fc nurnberg', '1. FC Nuernberg'],
+    ['fortuna dusseldorf', 'Fortuna Duesseldorf'],
+    ['preussen munster', 'Preussen Muenster'],
+    ['spvgg greuther furth', 'SpVgg Greuther Fuerth'],
+    ['sv 07 elversberg', 'SV Elversberg'],
+    ['dsc arminia bielefeld', 'Arminia Bielefeld'],
+  ]);
+
+  const alias = aliases.get(norm);
+  if (alias) return alias;
+  return null;
+}
+
+function readRemainingFixtures(filePath, teams) {
+  if (!fs.existsSync(filePath)) return null;
+  const rows = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  if (!Array.isArray(rows)) return null;
+
+  const teamsByNorm = new Map(teams.map((t) => [normalizeTeamName(t.team), t.team]));
+  const fixtures = [];
+
+  for (const row of rows) {
+    const homeRaw = row.homeTeam || row.team1?.teamName || row.team1 || row.home;
+    const awayRaw = row.awayTeam || row.team2?.teamName || row.team2 || row.away;
+    const round = Number(row.round || row.groupOrderID || row.matchday || 0);
+    const date = row.matchDateTimeUTC || row.matchDateTime || row.date || null;
+
+    const home = mapTeamName(homeRaw, teamsByNorm);
+    const away = mapTeamName(awayRaw, teamsByNorm);
+    if (!home || !away) continue;
+    if (home === away) continue;
+
+    fixtures.push({ home, away, round, date });
+  }
+
+  return fixtures;
+}
+
+function rankTable(teams) {
+  return [...teams].sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points;
+    const gdA = a.gf - a.ga;
+    const gdB = b.gf - b.ga;
+    if (gdB !== gdA) return gdB - gdA;
+    if (b.gf !== a.gf) return b.gf - a.gf;
+    return a.team.localeCompare(b.team);
+  });
+}
+
+function quantile(sortedVals, q) {
+  if (!sortedVals.length) return null;
+  if (q <= 0) return sortedVals[0];
+  if (q >= 1) return sortedVals[sortedVals.length - 1];
+  const pos = (sortedVals.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  if (lo === hi) return sortedVals[lo];
+  const w = pos - lo;
+  return sortedVals[lo] * (1 - w) + sortedVals[hi] * w;
+}
+
+function pct(x) {
+  return (x * 100).toFixed(1);
+}
+
+function bar(prob, width = 24) {
+  const filled = Math.round(prob * width);
+  return `${'█'.repeat(filled)}${'░'.repeat(Math.max(0, width - filled))}`;
+}
+
+function simulateSeasonSynthetic(baseTeams) {
+  const teams = baseTeams.map((t) => ({ ...t }));
+  const remainingByTeam = new Map(teams.map((t) => [t.team, t.remaining]));
+
+  while (true) {
+    const active = teams.filter((t) => (remainingByTeam.get(t.team) || 0) > 0);
+    if (active.length === 0) break;
+    if (active.length % 2 !== 0) {
+      throw new Error('Odd number of teams with remaining matches. Cannot pair fixtures.');
+    }
+
+    // One synthetic matchday: random pairings among teams that still have matches left.
+    const shuffled = [...active].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < shuffled.length; i += 2) {
+      const a = shuffled[i];
+      const b = shuffled[i + 1];
+      if (!b) continue;
+
+      const aRem = remainingByTeam.get(a.team);
+      const bRem = remainingByTeam.get(b.team);
+      if (aRem <= 0 || bRem <= 0) continue;
+
+      const home = Math.random() < 0.5 ? a : b;
+      const away = home.team === a.team ? b : a;
+
+      const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * home.att * away.def);
+      const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * away.att * home.def);
+      const gHome = poisson(lambdaHome);
+      const gAway = poisson(lambdaAway);
+
+      home.gf += gHome;
+      home.ga += gAway;
+      away.gf += gAway;
+      away.ga += gHome;
+
+      if (gHome > gAway) {
+        home.points += 3;
+      } else if (gAway > gHome) {
+        away.points += 3;
+      } else {
+        home.points += 1;
+        away.points += 1;
+      }
+
+      remainingByTeam.set(a.team, aRem - 1);
+      remainingByTeam.set(b.team, bRem - 1);
+    }
+  }
+
+  return rankTable(teams);
+}
+
+function simulateSeasonWithFixtures(baseTeams, fixtures) {
+  const teams = baseTeams.map((t) => ({ ...t }));
+  const byName = new Map(teams.map((t) => [t.team, t]));
+
+  const ordered = [...fixtures].sort((a, b) => {
+    if (a.round !== b.round) return a.round - b.round;
+    if (a.date && b.date) return String(a.date).localeCompare(String(b.date));
+    return 0;
+  });
+
+  for (const f of ordered) {
+    const home = byName.get(f.home);
+    const away = byName.get(f.away);
+    if (!home || !away) continue;
+
+    const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * home.att * away.def);
+    const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * away.att * home.def);
+    const gHome = poisson(lambdaHome);
+    const gAway = poisson(lambdaAway);
+
+    home.gf += gHome;
+    home.ga += gAway;
+    away.gf += gAway;
+    away.ga += gHome;
+
+    if (gHome > gAway) {
+      home.points += 3;
+    } else if (gAway > gHome) {
+      away.points += 3;
+    } else {
+      home.points += 1;
+      away.points += 1;
+    }
+  }
+
+  return rankTable(teams);
+}
+
+function main() {
+  const raw = readTable(TABLE_PATH);
+  const baseTeams = teamModel(raw);
+  const fixtures = readRemainingFixtures(FIXTURES_PATH, baseTeams);
+  const names = baseTeams.map((t) => t.team);
+  const posCounts = new Map();
+  const pointsTotals = new Map();
+  const pointsSamples = new Map();
+
+  names.forEach((n) => {
+    posCounts.set(n, Array(18).fill(0));
+    pointsTotals.set(n, 0);
+    pointsSamples.set(n, []);
+  });
+
+  for (let i = 0; i < SIMS; i += 1) {
+    const final = fixtures && fixtures.length > 0
+      ? simulateSeasonWithFixtures(baseTeams, fixtures)
+      : simulateSeasonSynthetic(baseTeams);
+    final.forEach((t, idx) => {
+      posCounts.get(t.team)[idx] += 1;
+      pointsTotals.set(t.team, pointsTotals.get(t.team) + t.points);
+      pointsSamples.get(t.team).push(t.points);
+    });
+  }
+
+  const summary = names.map((team) => {
+    const counts = posCounts.get(team);
+    const pts = pointsSamples.get(team).slice().sort((a, b) => a - b);
+    const p = (idx) => counts[idx] / SIMS;
+    const posProbs = counts.map((c, i) => ({ position: i + 1, prob: c / SIMS }));
+    const likelyPos = [...posProbs].sort((a, b) => b.prob - a.prob).slice(0, 3);
+    return {
+      team,
+      avgPoints: pointsTotals.get(team) / SIMS,
+      p05: quantile(pts, 0.05),
+      p50: quantile(pts, 0.5),
+      p95: quantile(pts, 0.95),
+      p1: p(0),
+      pTop2: p(0) + p(1),
+      pTop3: p(0) + p(1) + p(2),
+      pBottom3: p(15) + p(16) + p(17),
+      p17_18: p(16) + p(17),
+      p16: p(15),
+      positions: posProbs,
+      likelyPos,
+    };
+  }).sort((a, b) => b.pTop2 - a.pTop2);
+
+  console.log(`Simulations: ${SIMS}`);
+  console.log(`Source table: ${path.relative(__dirname, TABLE_PATH)}`);
+  if (fixtures && fixtures.length > 0) {
+    console.log(`Remaining fixtures: ${fixtures.length} (from ${path.relative(__dirname, FIXTURES_PATH)})`);
+  } else {
+    console.log('Remaining fixtures: synthetic random pairings (no fixture file found)');
+  }
+  console.log('');
+  console.log('Team                           AvgPts   P05   P50   P95   1st%   Top2%   Top3%   16th%  17-18%  Bottom3%');
+  console.log('---------------------------------------------------------------------------------------------------------');
+  summary.forEach((s) => {
+    const row = [
+      s.team.padEnd(30),
+      s.avgPoints.toFixed(1).padStart(6),
+      s.p05.toFixed(1).padStart(5),
+      s.p50.toFixed(1).padStart(5),
+      s.p95.toFixed(1).padStart(5),
+      pct(s.p1).padStart(6),
+      pct(s.pTop2).padStart(7),
+      pct(s.pTop3).padStart(7),
+      pct(s.p16).padStart(7),
+      pct(s.p17_18).padStart(7),
+      pct(s.pBottom3).padStart(9),
+    ];
+    console.log(row.join(' '));
+  });
+
+  console.log('');
+  console.log('Top-2 Race Chart');
+  summary
+    .slice(0, 10)
+    .sort((a, b) => b.pTop2 - a.pTop2)
+    .forEach((s) => console.log(`${s.team.padEnd(30)} ${bar(s.pTop2)} ${pct(s.pTop2)}%`));
+
+  console.log('');
+  console.log('Relegation (Bottom-3) Risk Chart');
+  [...summary]
+    .sort((a, b) => b.pBottom3 - a.pBottom3)
+    .slice(0, 10)
+    .forEach((s) => console.log(`${s.team.padEnd(30)} ${bar(s.pBottom3)} ${pct(s.pBottom3)}%`));
+
+  fs.mkdirSync(REPORT_DIR, { recursive: true });
+  const jsonPath = path.join(REPORT_DIR, 'prediction-summary.json');
+  const mdPath = path.join(REPORT_DIR, 'prediction-report.md');
+  fs.writeFileSync(jsonPath, JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    sims: SIMS,
+    sourceTable: path.relative(__dirname, TABLE_PATH),
+    sourceFixtures: fixtures && fixtures.length > 0 ? path.relative(__dirname, FIXTURES_PATH) : null,
+    summary,
+  }, null, 2));
+
+  const mdLines = [];
+  mdLines.push('# 2. Bundesliga Projection');
+  mdLines.push('');
+  mdLines.push(`- Simulations: ${SIMS}`);
+  mdLines.push(`- Source table: \`${path.relative(__dirname, TABLE_PATH)}\``);
+  mdLines.push(`- Remaining fixtures: ${fixtures && fixtures.length > 0 ? `${fixtures.length} (\`${path.relative(__dirname, FIXTURES_PATH)}\`)` : 'synthetic pairing'}`);
+  mdLines.push('');
+  mdLines.push('| Team | AvgPts | P05 | P50 | P95 | 1st% | Top2% | Top3% | 16th% | 17-18% | Bottom3% |');
+  mdLines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+  summary.forEach((s) => {
+    mdLines.push(`| ${s.team} | ${s.avgPoints.toFixed(1)} | ${s.p05.toFixed(1)} | ${s.p50.toFixed(1)} | ${s.p95.toFixed(1)} | ${pct(s.p1)} | ${pct(s.pTop2)} | ${pct(s.pTop3)} | ${pct(s.p16)} | ${pct(s.p17_18)} | ${pct(s.pBottom3)} |`);
+  });
+  mdLines.push('');
+  mdLines.push('## Top-2 Chart');
+  summary
+    .slice(0, 10)
+    .sort((a, b) => b.pTop2 - a.pTop2)
+    .forEach((s) => mdLines.push(`- \`${s.team}\` ${bar(s.pTop2)} ${pct(s.pTop2)}%`));
+  mdLines.push('');
+  mdLines.push('## Bottom-3 Risk Chart');
+  [...summary]
+    .sort((a, b) => b.pBottom3 - a.pBottom3)
+    .slice(0, 10)
+    .forEach((s) => mdLines.push(`- \`${s.team}\` ${bar(s.pBottom3)} ${pct(s.pBottom3)}%`));
+  mdLines.push('');
+  mdLines.push('## Most Likely Positions');
+  summary.forEach((s) => {
+    const top3Pos = s.likelyPos.map((x) => `P${x.position} ${pct(x.prob)}%`).join(', ');
+    mdLines.push(`- \`${s.team}\`: ${top3Pos}`);
+  });
+  fs.writeFileSync(mdPath, `${mdLines.join('\n')}\n`);
+  console.log('');
+  console.log(`Saved report: ${path.relative(__dirname, mdPath)}`);
+  console.log(`Saved data:   ${path.relative(__dirname, jsonPath)}`);
+}
+
+main();

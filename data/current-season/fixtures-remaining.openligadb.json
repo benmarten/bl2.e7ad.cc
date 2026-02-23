@@ -1,0 +1,992 @@
+[
+  {
+    "matchId": 78156,
+    "round": 24,
+    "roundName": "24. Spieltag",
+    "date": "2026-02-27T17:30:00Z",
+    "homeTeam": "Fortuna Düsseldorf",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png",
+    "awayTeam": "VfL Bochum",
+    "awayIcon": "https://i.imgur.com/5jy3Gfr.png"
+  },
+  {
+    "matchId": 78162,
+    "round": 24,
+    "roundName": "24. Spieltag",
+    "date": "2026-02-27T17:30:00Z",
+    "homeTeam": "Dynamo Dresden",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png",
+    "awayTeam": "SV Darmstadt 98",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg"
+  },
+  {
+    "matchId": 78154,
+    "round": 24,
+    "roundName": "24. Spieltag",
+    "date": "2026-02-28T12:00:00Z",
+    "homeTeam": "Holstein Kiel",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png",
+    "awayTeam": "SV 07 Elversberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png"
+  },
+  {
+    "matchId": 78157,
+    "round": 24,
+    "roundName": "24. Spieltag",
+    "date": "2026-02-28T12:00:00Z",
+    "homeTeam": "1. FC Kaiserslautern",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg",
+    "awayTeam": "SC Paderborn 07",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg"
+  },
+  {
+    "matchId": 78161,
+    "round": 24,
+    "roundName": "24. Spieltag",
+    "date": "2026-02-28T12:00:00Z",
+    "homeTeam": "DSC Arminia Bielefeld",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png",
+    "awayTeam": "Hannover 96",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg"
+  },
+  {
+    "matchId": 78159,
+    "round": 24,
+    "roundName": "24. Spieltag",
+    "date": "2026-02-28T19:30:00Z",
+    "homeTeam": "SpVgg Greuther Fürth",
+    "homeIcon": "https://i.imgur.com/pwuVbKr.png",
+    "awayTeam": "FC Schalke 04",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png"
+  },
+  {
+    "matchId": 78155,
+    "round": 24,
+    "roundName": "24. Spieltag",
+    "date": "2026-03-01T12:30:00Z",
+    "homeTeam": "1. FC Magdeburg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png",
+    "awayTeam": "Karlsruher SC",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg"
+  },
+  {
+    "matchId": 78158,
+    "round": 24,
+    "roundName": "24. Spieltag",
+    "date": "2026-03-01T12:30:00Z",
+    "homeTeam": "Hertha BSC",
+    "homeIcon": "https://i.imgur.com/apFwbYZ.png",
+    "awayTeam": "1. FC Nürnberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg"
+  },
+  {
+    "matchId": 78160,
+    "round": 24,
+    "roundName": "24. Spieltag",
+    "date": "2026-03-01T12:30:00Z",
+    "homeTeam": "Eintracht Braunschweig",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg",
+    "awayTeam": "Preußen Münster",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg"
+  },
+  {
+    "matchId": 78164,
+    "round": 25,
+    "roundName": "25. Spieltag",
+    "date": "2026-03-06T17:30:00Z",
+    "homeTeam": "SV 07 Elversberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png",
+    "awayTeam": "1. FC Magdeburg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png"
+  },
+  {
+    "matchId": 78170,
+    "round": 25,
+    "roundName": "25. Spieltag",
+    "date": "2026-03-06T17:30:00Z",
+    "homeTeam": "FC Schalke 04",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png",
+    "awayTeam": "DSC Arminia Bielefeld",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png"
+  },
+  {
+    "matchId": 78165,
+    "round": 25,
+    "roundName": "25. Spieltag",
+    "date": "2026-03-07T12:00:00Z",
+    "homeTeam": "SC Paderborn 07",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg",
+    "awayTeam": "Eintracht Braunschweig",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg"
+  },
+  {
+    "matchId": 78168,
+    "round": 25,
+    "roundName": "25. Spieltag",
+    "date": "2026-03-07T12:00:00Z",
+    "homeTeam": "1. FC Nürnberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg",
+    "awayTeam": "Fortuna Düsseldorf",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png"
+  },
+  {
+    "matchId": 78169,
+    "round": 25,
+    "roundName": "25. Spieltag",
+    "date": "2026-03-07T12:00:00Z",
+    "homeTeam": "SV Darmstadt 98",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg",
+    "awayTeam": "Holstein Kiel",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png"
+  },
+  {
+    "matchId": 78163,
+    "round": 25,
+    "roundName": "25. Spieltag",
+    "date": "2026-03-07T19:30:00Z",
+    "homeTeam": "VfL Bochum",
+    "homeIcon": "https://i.imgur.com/5jy3Gfr.png",
+    "awayTeam": "1. FC Kaiserslautern",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg"
+  },
+  {
+    "matchId": 78166,
+    "round": 25,
+    "roundName": "25. Spieltag",
+    "date": "2026-03-08T12:30:00Z",
+    "homeTeam": "Karlsruher SC",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg",
+    "awayTeam": "Dynamo Dresden",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png"
+  },
+  {
+    "matchId": 78167,
+    "round": 25,
+    "roundName": "25. Spieltag",
+    "date": "2026-03-08T12:30:00Z",
+    "homeTeam": "Hannover 96",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg",
+    "awayTeam": "SpVgg Greuther Fürth",
+    "awayIcon": "https://i.imgur.com/pwuVbKr.png"
+  },
+  {
+    "matchId": 78171,
+    "round": 25,
+    "roundName": "25. Spieltag",
+    "date": "2026-03-08T12:30:00Z",
+    "homeTeam": "Preußen Münster",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg",
+    "awayTeam": "Hertha BSC",
+    "awayIcon": "https://i.imgur.com/apFwbYZ.png"
+  },
+  {
+    "matchId": 78173,
+    "round": 26,
+    "roundName": "26. Spieltag",
+    "date": "2026-03-13T17:30:00Z",
+    "homeTeam": "1. FC Magdeburg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png",
+    "awayTeam": "SV Darmstadt 98",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg"
+  },
+  {
+    "matchId": 78176,
+    "round": 26,
+    "roundName": "26. Spieltag",
+    "date": "2026-03-13T17:30:00Z",
+    "homeTeam": "SpVgg Greuther Fürth",
+    "homeIcon": "https://i.imgur.com/pwuVbKr.png",
+    "awayTeam": "SV 07 Elversberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png"
+  },
+  {
+    "matchId": 78172,
+    "round": 26,
+    "roundName": "26. Spieltag",
+    "date": "2026-03-14T12:00:00Z",
+    "homeTeam": "Holstein Kiel",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png",
+    "awayTeam": "1. FC Nürnberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg"
+  },
+  {
+    "matchId": 78178,
+    "round": 26,
+    "roundName": "26. Spieltag",
+    "date": "2026-03-14T12:00:00Z",
+    "homeTeam": "Eintracht Braunschweig",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg",
+    "awayTeam": "Fortuna Düsseldorf",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png"
+  },
+  {
+    "matchId": 78179,
+    "round": 26,
+    "roundName": "26. Spieltag",
+    "date": "2026-03-14T12:00:00Z",
+    "homeTeam": "DSC Arminia Bielefeld",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png",
+    "awayTeam": "SC Paderborn 07",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg"
+  },
+  {
+    "matchId": 78175,
+    "round": 26,
+    "roundName": "26. Spieltag",
+    "date": "2026-03-14T19:30:00Z",
+    "homeTeam": "Hertha BSC",
+    "homeIcon": "https://i.imgur.com/apFwbYZ.png",
+    "awayTeam": "VfL Bochum",
+    "awayIcon": "https://i.imgur.com/5jy3Gfr.png"
+  },
+  {
+    "matchId": 78174,
+    "round": 26,
+    "roundName": "26. Spieltag",
+    "date": "2026-03-15T12:30:00Z",
+    "homeTeam": "1. FC Kaiserslautern",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg",
+    "awayTeam": "Karlsruher SC",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg"
+  },
+  {
+    "matchId": 78177,
+    "round": 26,
+    "roundName": "26. Spieltag",
+    "date": "2026-03-15T12:30:00Z",
+    "homeTeam": "FC Schalke 04",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png",
+    "awayTeam": "Hannover 96",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg"
+  },
+  {
+    "matchId": 78180,
+    "round": 26,
+    "roundName": "26. Spieltag",
+    "date": "2026-03-15T12:30:00Z",
+    "homeTeam": "Dynamo Dresden",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png",
+    "awayTeam": "Preußen Münster",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg"
+  },
+  {
+    "matchId": 78185,
+    "round": 27,
+    "roundName": "27. Spieltag",
+    "date": "2026-03-20T17:30:00Z",
+    "homeTeam": "Karlsruher SC",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg",
+    "awayTeam": "SpVgg Greuther Fürth",
+    "awayIcon": "https://i.imgur.com/pwuVbKr.png"
+  },
+  {
+    "matchId": 78186,
+    "round": 27,
+    "roundName": "27. Spieltag",
+    "date": "2026-03-20T17:30:00Z",
+    "homeTeam": "Hannover 96",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg",
+    "awayTeam": "Eintracht Braunschweig",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg"
+  },
+  {
+    "matchId": 78182,
+    "round": 27,
+    "roundName": "27. Spieltag",
+    "date": "2026-03-21T12:00:00Z",
+    "homeTeam": "SV 07 Elversberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png",
+    "awayTeam": "DSC Arminia Bielefeld",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png"
+  },
+  {
+    "matchId": 78183,
+    "round": 27,
+    "roundName": "27. Spieltag",
+    "date": "2026-03-21T12:00:00Z",
+    "homeTeam": "SC Paderborn 07",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg",
+    "awayTeam": "Dynamo Dresden",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png"
+  },
+  {
+    "matchId": 78187,
+    "round": 27,
+    "roundName": "27. Spieltag",
+    "date": "2026-03-21T12:00:00Z",
+    "homeTeam": "1. FC Nürnberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg",
+    "awayTeam": "1. FC Kaiserslautern",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg"
+  },
+  {
+    "matchId": 78188,
+    "round": 27,
+    "roundName": "27. Spieltag",
+    "date": "2026-03-21T19:30:00Z",
+    "homeTeam": "SV Darmstadt 98",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg",
+    "awayTeam": "FC Schalke 04",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png"
+  },
+  {
+    "matchId": 78181,
+    "round": 27,
+    "roundName": "27. Spieltag",
+    "date": "2026-03-22T12:30:00Z",
+    "homeTeam": "VfL Bochum",
+    "homeIcon": "https://i.imgur.com/5jy3Gfr.png",
+    "awayTeam": "Holstein Kiel",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png"
+  },
+  {
+    "matchId": 78184,
+    "round": 27,
+    "roundName": "27. Spieltag",
+    "date": "2026-03-22T12:30:00Z",
+    "homeTeam": "Fortuna Düsseldorf",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png",
+    "awayTeam": "Hertha BSC",
+    "awayIcon": "https://i.imgur.com/apFwbYZ.png"
+  },
+  {
+    "matchId": 78189,
+    "round": 27,
+    "roundName": "27. Spieltag",
+    "date": "2026-03-22T12:30:00Z",
+    "homeTeam": "Preußen Münster",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg",
+    "awayTeam": "1. FC Magdeburg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png"
+  },
+  {
+    "matchId": 78190,
+    "round": 28,
+    "roundName": "28. Spieltag",
+    "date": "2026-04-04T11:30:00Z",
+    "homeTeam": "Holstein Kiel",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png",
+    "awayTeam": "Preußen Münster",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg"
+  },
+  {
+    "matchId": 78191,
+    "round": 28,
+    "roundName": "28. Spieltag",
+    "date": "2026-04-04T11:30:00Z",
+    "homeTeam": "1. FC Magdeburg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png",
+    "awayTeam": "VfL Bochum",
+    "awayIcon": "https://i.imgur.com/5jy3Gfr.png"
+  },
+  {
+    "matchId": 78192,
+    "round": 28,
+    "roundName": "28. Spieltag",
+    "date": "2026-04-04T11:30:00Z",
+    "homeTeam": "1. FC Kaiserslautern",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg",
+    "awayTeam": "Fortuna Düsseldorf",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png"
+  },
+  {
+    "matchId": 78193,
+    "round": 28,
+    "roundName": "28. Spieltag",
+    "date": "2026-04-04T11:30:00Z",
+    "homeTeam": "Hannover 96",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg",
+    "awayTeam": "SV 07 Elversberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png"
+  },
+  {
+    "matchId": 78194,
+    "round": 28,
+    "roundName": "28. Spieltag",
+    "date": "2026-04-04T11:30:00Z",
+    "homeTeam": "SpVgg Greuther Fürth",
+    "homeIcon": "https://i.imgur.com/pwuVbKr.png",
+    "awayTeam": "SC Paderborn 07",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg"
+  },
+  {
+    "matchId": 78195,
+    "round": 28,
+    "roundName": "28. Spieltag",
+    "date": "2026-04-04T11:30:00Z",
+    "homeTeam": "FC Schalke 04",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png",
+    "awayTeam": "Karlsruher SC",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg"
+  },
+  {
+    "matchId": 78196,
+    "round": 28,
+    "roundName": "28. Spieltag",
+    "date": "2026-04-04T11:30:00Z",
+    "homeTeam": "Eintracht Braunschweig",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg",
+    "awayTeam": "1. FC Nürnberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg"
+  },
+  {
+    "matchId": 78197,
+    "round": 28,
+    "roundName": "28. Spieltag",
+    "date": "2026-04-04T11:30:00Z",
+    "homeTeam": "DSC Arminia Bielefeld",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png",
+    "awayTeam": "SV Darmstadt 98",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg"
+  },
+  {
+    "matchId": 78198,
+    "round": 28,
+    "roundName": "28. Spieltag",
+    "date": "2026-04-04T11:30:00Z",
+    "homeTeam": "Dynamo Dresden",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png",
+    "awayTeam": "Hertha BSC",
+    "awayIcon": "https://i.imgur.com/apFwbYZ.png"
+  },
+  {
+    "matchId": 78199,
+    "round": 29,
+    "roundName": "29. Spieltag",
+    "date": "2026-04-11T11:30:00Z",
+    "homeTeam": "VfL Bochum",
+    "homeIcon": "https://i.imgur.com/5jy3Gfr.png",
+    "awayTeam": "Eintracht Braunschweig",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg"
+  },
+  {
+    "matchId": 78200,
+    "round": 29,
+    "roundName": "29. Spieltag",
+    "date": "2026-04-11T11:30:00Z",
+    "homeTeam": "SV 07 Elversberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png",
+    "awayTeam": "FC Schalke 04",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png"
+  },
+  {
+    "matchId": 78201,
+    "round": 29,
+    "roundName": "29. Spieltag",
+    "date": "2026-04-11T11:30:00Z",
+    "homeTeam": "SC Paderborn 07",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg",
+    "awayTeam": "1. FC Magdeburg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png"
+  },
+  {
+    "matchId": 78202,
+    "round": 29,
+    "roundName": "29. Spieltag",
+    "date": "2026-04-11T11:30:00Z",
+    "homeTeam": "Fortuna Düsseldorf",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png",
+    "awayTeam": "Holstein Kiel",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png"
+  },
+  {
+    "matchId": 78203,
+    "round": 29,
+    "roundName": "29. Spieltag",
+    "date": "2026-04-11T11:30:00Z",
+    "homeTeam": "Karlsruher SC",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg",
+    "awayTeam": "DSC Arminia Bielefeld",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png"
+  },
+  {
+    "matchId": 78204,
+    "round": 29,
+    "roundName": "29. Spieltag",
+    "date": "2026-04-11T11:30:00Z",
+    "homeTeam": "1. FC Nürnberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg",
+    "awayTeam": "Dynamo Dresden",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png"
+  },
+  {
+    "matchId": 78205,
+    "round": 29,
+    "roundName": "29. Spieltag",
+    "date": "2026-04-11T11:30:00Z",
+    "homeTeam": "Hertha BSC",
+    "homeIcon": "https://i.imgur.com/apFwbYZ.png",
+    "awayTeam": "1. FC Kaiserslautern",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg"
+  },
+  {
+    "matchId": 78206,
+    "round": 29,
+    "roundName": "29. Spieltag",
+    "date": "2026-04-11T11:30:00Z",
+    "homeTeam": "SV Darmstadt 98",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg",
+    "awayTeam": "Hannover 96",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg"
+  },
+  {
+    "matchId": 78207,
+    "round": 29,
+    "roundName": "29. Spieltag",
+    "date": "2026-04-11T11:30:00Z",
+    "homeTeam": "Preußen Münster",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg",
+    "awayTeam": "SpVgg Greuther Fürth",
+    "awayIcon": "https://i.imgur.com/pwuVbKr.png"
+  },
+  {
+    "matchId": 78208,
+    "round": 30,
+    "roundName": "30. Spieltag",
+    "date": "2026-04-18T11:30:00Z",
+    "homeTeam": "Holstein Kiel",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png",
+    "awayTeam": "1. FC Kaiserslautern",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg"
+  },
+  {
+    "matchId": 78209,
+    "round": 30,
+    "roundName": "30. Spieltag",
+    "date": "2026-04-18T11:30:00Z",
+    "homeTeam": "SV 07 Elversberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png",
+    "awayTeam": "Karlsruher SC",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg"
+  },
+  {
+    "matchId": 78210,
+    "round": 30,
+    "roundName": "30. Spieltag",
+    "date": "2026-04-18T11:30:00Z",
+    "homeTeam": "1. FC Magdeburg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png",
+    "awayTeam": "Fortuna Düsseldorf",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png"
+  },
+  {
+    "matchId": 78211,
+    "round": 30,
+    "roundName": "30. Spieltag",
+    "date": "2026-04-18T11:30:00Z",
+    "homeTeam": "Hannover 96",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg",
+    "awayTeam": "SC Paderborn 07",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg"
+  },
+  {
+    "matchId": 78212,
+    "round": 30,
+    "roundName": "30. Spieltag",
+    "date": "2026-04-18T11:30:00Z",
+    "homeTeam": "SpVgg Greuther Fürth",
+    "homeIcon": "https://i.imgur.com/pwuVbKr.png",
+    "awayTeam": "SV Darmstadt 98",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg"
+  },
+  {
+    "matchId": 78213,
+    "round": 30,
+    "roundName": "30. Spieltag",
+    "date": "2026-04-18T11:30:00Z",
+    "homeTeam": "FC Schalke 04",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png",
+    "awayTeam": "Preußen Münster",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg"
+  },
+  {
+    "matchId": 78214,
+    "round": 30,
+    "roundName": "30. Spieltag",
+    "date": "2026-04-18T11:30:00Z",
+    "homeTeam": "Eintracht Braunschweig",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg",
+    "awayTeam": "Hertha BSC",
+    "awayIcon": "https://i.imgur.com/apFwbYZ.png"
+  },
+  {
+    "matchId": 78215,
+    "round": 30,
+    "roundName": "30. Spieltag",
+    "date": "2026-04-18T11:30:00Z",
+    "homeTeam": "DSC Arminia Bielefeld",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png",
+    "awayTeam": "1. FC Nürnberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg"
+  },
+  {
+    "matchId": 78216,
+    "round": 30,
+    "roundName": "30. Spieltag",
+    "date": "2026-04-18T11:30:00Z",
+    "homeTeam": "Dynamo Dresden",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png",
+    "awayTeam": "VfL Bochum",
+    "awayIcon": "https://i.imgur.com/5jy3Gfr.png"
+  },
+  {
+    "matchId": 78217,
+    "round": 31,
+    "roundName": "31. Spieltag",
+    "date": "2026-04-25T11:30:00Z",
+    "homeTeam": "VfL Bochum",
+    "homeIcon": "https://i.imgur.com/5jy3Gfr.png",
+    "awayTeam": "SpVgg Greuther Fürth",
+    "awayIcon": "https://i.imgur.com/pwuVbKr.png"
+  },
+  {
+    "matchId": 78218,
+    "round": 31,
+    "roundName": "31. Spieltag",
+    "date": "2026-04-25T11:30:00Z",
+    "homeTeam": "SC Paderborn 07",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg",
+    "awayTeam": "FC Schalke 04",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png"
+  },
+  {
+    "matchId": 78219,
+    "round": 31,
+    "roundName": "31. Spieltag",
+    "date": "2026-04-25T11:30:00Z",
+    "homeTeam": "Fortuna Düsseldorf",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png",
+    "awayTeam": "Dynamo Dresden",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png"
+  },
+  {
+    "matchId": 78220,
+    "round": 31,
+    "roundName": "31. Spieltag",
+    "date": "2026-04-25T11:30:00Z",
+    "homeTeam": "1. FC Kaiserslautern",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg",
+    "awayTeam": "Eintracht Braunschweig",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg"
+  },
+  {
+    "matchId": 78221,
+    "round": 31,
+    "roundName": "31. Spieltag",
+    "date": "2026-04-25T11:30:00Z",
+    "homeTeam": "Karlsruher SC",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg",
+    "awayTeam": "Hannover 96",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg"
+  },
+  {
+    "matchId": 78222,
+    "round": 31,
+    "roundName": "31. Spieltag",
+    "date": "2026-04-25T11:30:00Z",
+    "homeTeam": "1. FC Nürnberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg",
+    "awayTeam": "1. FC Magdeburg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png"
+  },
+  {
+    "matchId": 78223,
+    "round": 31,
+    "roundName": "31. Spieltag",
+    "date": "2026-04-25T11:30:00Z",
+    "homeTeam": "Hertha BSC",
+    "homeIcon": "https://i.imgur.com/apFwbYZ.png",
+    "awayTeam": "Holstein Kiel",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png"
+  },
+  {
+    "matchId": 78224,
+    "round": 31,
+    "roundName": "31. Spieltag",
+    "date": "2026-04-25T11:30:00Z",
+    "homeTeam": "SV Darmstadt 98",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg",
+    "awayTeam": "SV 07 Elversberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png"
+  },
+  {
+    "matchId": 78225,
+    "round": 31,
+    "roundName": "31. Spieltag",
+    "date": "2026-04-25T11:30:00Z",
+    "homeTeam": "Preußen Münster",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg",
+    "awayTeam": "DSC Arminia Bielefeld",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png"
+  },
+  {
+    "matchId": 78226,
+    "round": 32,
+    "roundName": "32. Spieltag",
+    "date": "2026-05-02T11:30:00Z",
+    "homeTeam": "Holstein Kiel",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png",
+    "awayTeam": "Eintracht Braunschweig",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg"
+  },
+  {
+    "matchId": 78227,
+    "round": 32,
+    "roundName": "32. Spieltag",
+    "date": "2026-05-02T11:30:00Z",
+    "homeTeam": "SV 07 Elversberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png",
+    "awayTeam": "SC Paderborn 07",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg"
+  },
+  {
+    "matchId": 78228,
+    "round": 32,
+    "roundName": "32. Spieltag",
+    "date": "2026-05-02T11:30:00Z",
+    "homeTeam": "1. FC Magdeburg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png",
+    "awayTeam": "Hertha BSC",
+    "awayIcon": "https://i.imgur.com/apFwbYZ.png"
+  },
+  {
+    "matchId": 78229,
+    "round": 32,
+    "roundName": "32. Spieltag",
+    "date": "2026-05-02T11:30:00Z",
+    "homeTeam": "Karlsruher SC",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg",
+    "awayTeam": "SV Darmstadt 98",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg"
+  },
+  {
+    "matchId": 78230,
+    "round": 32,
+    "roundName": "32. Spieltag",
+    "date": "2026-05-02T11:30:00Z",
+    "homeTeam": "Hannover 96",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg",
+    "awayTeam": "Preußen Münster",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg"
+  },
+  {
+    "matchId": 78231,
+    "round": 32,
+    "roundName": "32. Spieltag",
+    "date": "2026-05-02T11:30:00Z",
+    "homeTeam": "SpVgg Greuther Fürth",
+    "homeIcon": "https://i.imgur.com/pwuVbKr.png",
+    "awayTeam": "1. FC Nürnberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg"
+  },
+  {
+    "matchId": 78232,
+    "round": 32,
+    "roundName": "32. Spieltag",
+    "date": "2026-05-02T11:30:00Z",
+    "homeTeam": "FC Schalke 04",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png",
+    "awayTeam": "Fortuna Düsseldorf",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png"
+  },
+  {
+    "matchId": 78233,
+    "round": 32,
+    "roundName": "32. Spieltag",
+    "date": "2026-05-02T11:30:00Z",
+    "homeTeam": "DSC Arminia Bielefeld",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png",
+    "awayTeam": "VfL Bochum",
+    "awayIcon": "https://i.imgur.com/5jy3Gfr.png"
+  },
+  {
+    "matchId": 78234,
+    "round": 32,
+    "roundName": "32. Spieltag",
+    "date": "2026-05-02T11:30:00Z",
+    "homeTeam": "Dynamo Dresden",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png",
+    "awayTeam": "1. FC Kaiserslautern",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg"
+  },
+  {
+    "matchId": 78235,
+    "round": 33,
+    "roundName": "33. Spieltag",
+    "date": "2026-05-09T11:30:00Z",
+    "homeTeam": "Holstein Kiel",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png",
+    "awayTeam": "1. FC Magdeburg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png"
+  },
+  {
+    "matchId": 78236,
+    "round": 33,
+    "roundName": "33. Spieltag",
+    "date": "2026-05-09T11:30:00Z",
+    "homeTeam": "VfL Bochum",
+    "homeIcon": "https://i.imgur.com/5jy3Gfr.png",
+    "awayTeam": "Hannover 96",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg"
+  },
+  {
+    "matchId": 78237,
+    "round": 33,
+    "roundName": "33. Spieltag",
+    "date": "2026-05-09T11:30:00Z",
+    "homeTeam": "SC Paderborn 07",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg",
+    "awayTeam": "Karlsruher SC",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg"
+  },
+  {
+    "matchId": 78238,
+    "round": 33,
+    "roundName": "33. Spieltag",
+    "date": "2026-05-09T11:30:00Z",
+    "homeTeam": "Fortuna Düsseldorf",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png",
+    "awayTeam": "SV 07 Elversberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png"
+  },
+  {
+    "matchId": 78239,
+    "round": 33,
+    "roundName": "33. Spieltag",
+    "date": "2026-05-09T11:30:00Z",
+    "homeTeam": "1. FC Kaiserslautern",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg",
+    "awayTeam": "DSC Arminia Bielefeld",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png"
+  },
+  {
+    "matchId": 78240,
+    "round": 33,
+    "roundName": "33. Spieltag",
+    "date": "2026-05-09T11:30:00Z",
+    "homeTeam": "1. FC Nürnberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg",
+    "awayTeam": "FC Schalke 04",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png"
+  },
+  {
+    "matchId": 78241,
+    "round": 33,
+    "roundName": "33. Spieltag",
+    "date": "2026-05-09T11:30:00Z",
+    "homeTeam": "Hertha BSC",
+    "homeIcon": "https://i.imgur.com/apFwbYZ.png",
+    "awayTeam": "SpVgg Greuther Fürth",
+    "awayIcon": "https://i.imgur.com/pwuVbKr.png"
+  },
+  {
+    "matchId": 78242,
+    "round": 33,
+    "roundName": "33. Spieltag",
+    "date": "2026-05-09T11:30:00Z",
+    "homeTeam": "Preußen Münster",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg",
+    "awayTeam": "SV Darmstadt 98",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg"
+  },
+  {
+    "matchId": 78243,
+    "round": 33,
+    "roundName": "33. Spieltag",
+    "date": "2026-05-09T11:30:00Z",
+    "homeTeam": "Eintracht Braunschweig",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg",
+    "awayTeam": "Dynamo Dresden",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png"
+  },
+  {
+    "matchId": 78244,
+    "round": 34,
+    "roundName": "34. Spieltag",
+    "date": "2026-05-17T13:30:00Z",
+    "homeTeam": "SV 07 Elversberg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/SV_Elversberg_Logo_2021.svg/150px-SV_Elversberg_Logo_2021.svg.png",
+    "awayTeam": "Preußen Münster",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/7/7e/SC_Preussen_Muenster_Logo_2018.svg"
+  },
+  {
+    "matchId": 78245,
+    "round": 34,
+    "roundName": "34. Spieltag",
+    "date": "2026-05-17T13:30:00Z",
+    "homeTeam": "1. FC Magdeburg",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/1._FC_Magdeburg.svg/210px-1._FC_Magdeburg.svg.png",
+    "awayTeam": "1. FC Kaiserslautern",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Logo_1_FC_Kaiserslautern.svg"
+  },
+  {
+    "matchId": 78246,
+    "round": 34,
+    "roundName": "34. Spieltag",
+    "date": "2026-05-17T13:30:00Z",
+    "homeTeam": "Karlsruher SC",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Karlsruher_SC_Logo_2.svg",
+    "awayTeam": "VfL Bochum",
+    "awayIcon": "https://i.imgur.com/5jy3Gfr.png"
+  },
+  {
+    "matchId": 78247,
+    "round": 34,
+    "roundName": "34. Spieltag",
+    "date": "2026-05-17T13:30:00Z",
+    "homeTeam": "Hannover 96",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Hannover_96_Logo.svg",
+    "awayTeam": "1. FC Nürnberg",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/f/fa/1._FC_Nürnberg_logo.svg"
+  },
+  {
+    "matchId": 78248,
+    "round": 34,
+    "roundName": "34. Spieltag",
+    "date": "2026-05-17T13:30:00Z",
+    "homeTeam": "SV Darmstadt 98",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e5/SV_Darmstadt_98_Logo.svg",
+    "awayTeam": "SC Paderborn 07",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/e/e3/SC_Paderborn_07_Logo.svg"
+  },
+  {
+    "matchId": 78249,
+    "round": 34,
+    "roundName": "34. Spieltag",
+    "date": "2026-05-17T13:30:00Z",
+    "homeTeam": "SpVgg Greuther Fürth",
+    "homeIcon": "https://i.imgur.com/pwuVbKr.png",
+    "awayTeam": "Fortuna Düsseldorf",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Fortuna_D%C3%BCsseldorf.svg/150px-Fortuna_D%C3%BCsseldorf.svg.png"
+  },
+  {
+    "matchId": 78250,
+    "round": 34,
+    "roundName": "34. Spieltag",
+    "date": "2026-05-17T13:30:00Z",
+    "homeTeam": "FC Schalke 04",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/9/97/FC_Schalke_04_Logo.png",
+    "awayTeam": "Eintracht Braunschweig",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/de/4/45/Logo_Eintracht_Braunschweig.svg"
+  },
+  {
+    "matchId": 78251,
+    "round": 34,
+    "roundName": "34. Spieltag",
+    "date": "2026-05-17T13:30:00Z",
+    "homeTeam": "DSC Arminia Bielefeld",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Logo_mit_Rand.png",
+    "awayTeam": "Hertha BSC",
+    "awayIcon": "https://i.imgur.com/apFwbYZ.png"
+  },
+  {
+    "matchId": 78252,
+    "round": 34,
+    "roundName": "34. Spieltag",
+    "date": "2026-05-17T13:30:00Z",
+    "homeTeam": "Dynamo Dresden",
+    "homeIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Logo_SG_Dynamo_Dresden_neu.svg/284px-Logo_SG_Dynamo_Dresden_neu.svg.png",
+    "awayTeam": "Holstein Kiel",
+    "awayIcon": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Holstein_Kiel_Logo.svg/300px-Holstein_Kiel_Logo.svg.png"
+  }
+]

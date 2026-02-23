@@ -1,0 +1,15 @@
+{
+  "scripts": {
+    "start": "node server.js",
+    "dev": "DEV_AUTORELOAD=1 node --watch server.js",
+    "fetch:current": "node fetch-current-season.js",
+    "fetch:remaining": "node fetch-remaining-fixtures-openligadb.js",
+    "predict:table": "node project-table.js",
+    "refresh:prediction": "npm run -s fetch:remaining && npm run -s predict:table"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.9",
+    "dotenv": "^17.2.3",
+    "hono": "^4.12.2"
+  }
+}

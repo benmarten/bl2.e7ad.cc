@@ -418,7 +418,7 @@ function main() {
     .sort();
   const seasons = files
     .map((f) => ({ file: f, season: loadSeason(path.join(HIST_DIR, f)) }))
-    .filter((x) => x.season && x.season.teams.length >= 16);
+    .filter((x) => x.season && x.season.teams.length >= 16 && x.season.fixtures.length >= 250);
   if (!seasons.length) throw new Error('No historical seasons loaded.');
 
   const grid = buildGrid();

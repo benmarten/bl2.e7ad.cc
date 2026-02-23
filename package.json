@@ -7,7 +7,8 @@
     "predict:table": "node project-table.js",
     "refresh:prediction": "npm run -s fetch:remaining && npm run -s predict:table",
     "backtest:tune": "node scripts/backtest-tune.js",
-    "import:historical": "node scripts/import-historical-openligadb.js"
+    "import:historical": "node scripts/import-historical-openligadb.js",
+    "import:historical:fd": "node scripts/import-historical-footballdata.js"
   },
   "dependencies": {
     "@hono/node-server": "^1.19.9",

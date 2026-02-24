@@ -1488,17 +1488,54 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
       const resultLabel = m.finished && m.homeGoals !== null && m.awayGoals !== null
         ? `${m.homeGoals}:${m.awayGoals}`
         : '-';
+      const oddsPct = (p) => `${Math.round(Number(p || 0) * 100)}%`;
+      const actualOutcomeClass = !m.finished || !m.actualOutcome
+        ? 'text-slate-700'
+        : m.actualOutcome === 'H'
+          ? 'text-emerald-700'
+          : m.actualOutcome === 'D'
+            ? 'text-amber-700'
+            : 'text-rose-700';
+      const playedBadgeClass = !m.finished || !m.actualOutcome
+        ? 'bg-slate-200 text-slate-700'
+        : m.actualOutcome === 'H'
+          ? 'bg-emerald-100 text-emerald-800'
+          : m.actualOutcome === 'D'
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-rose-100 text-rose-800';
+      const homeTeamOutcomeClass = !m.finished || !m.actualOutcome
+        ? ''
+        : m.actualOutcome === 'H'
+          ? 'text-emerald-700'
+          : m.actualOutcome === 'D'
+            ? 'text-amber-700'
+            : 'text-rose-700';
+      const awayTeamOutcomeClass = !m.finished || !m.actualOutcome
+        ? ''
+        : m.actualOutcome === 'A'
+          ? 'text-emerald-700'
+          : m.actualOutcome === 'D'
+            ? 'text-amber-700'
+            : 'text-rose-700';
+      const homeSelectedBoldClass = m.home === selectedTeam ? 'font-bold' : '';
+      const awaySelectedBoldClass = m.away === selectedTeam ? 'font-bold' : '';
+      const homeTeamClass = m.finished
+        ? `${homeTeamOutcomeClass} ${homeSelectedBoldClass}`.trim()
+        : (m.home === selectedTeam ? selectedOutcomeClass : '');
+      const awayTeamClass = m.finished
+        ? `${awayTeamOutcomeClass} ${awaySelectedBoldClass}`.trim()
+        : (m.away === selectedTeam ? selectedOutcomeClass : '');
 
       return `
       <tr class="border-b border-slate-100 ${selectedOutcomeClass ? 'bg-slate-50' : ''}">
         <td class="px-2 py-2 whitespace-nowrap">${h(m.round)}</td>
         <td class="hidden px-2 py-2 whitespace-nowrap md:table-cell">${h(fmtDateTimeDE(m.date))}</td>
-        <td class="px-2 py-2 whitespace-nowrap ${m.finished ? 'font-semibold text-slate-700' : 'text-slate-500'}">${h(resultLabel)}</td>
-        <td class="px-2 py-2 whitespace-nowrap ${m.home === selectedTeam ? selectedOutcomeClass : ''}">${h(m.home)}</td>
-        <td class="px-2 py-2 whitespace-nowrap ${m.away === selectedTeam ? selectedOutcomeClass : ''}">${h(m.away)}</td>
-        <td class="px-2 py-2 whitespace-nowrap ${m.pHome === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pHome)}</td>
-        <td class="px-2 py-2 whitespace-nowrap ${m.pDraw === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pDraw)}</td>
-        <td class="px-2 py-2 whitespace-nowrap ${m.pAway === maxP ? 'font-bold text-blue-700' : ''}">${fmtPct(m.pAway)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${m.finished ? `font-semibold ${actualOutcomeClass}` : 'text-slate-500'}">${h(resultLabel)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${homeTeamClass}">${h(m.home)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${awayTeamClass}">${h(m.away)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${m.pHome === maxP ? 'font-bold text-blue-700' : ''}">${oddsPct(m.pHome)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${m.pDraw === maxP ? 'font-bold text-blue-700' : ''}">${oddsPct(m.pDraw)}</td>
+        <td class="px-2 py-2 whitespace-nowrap ${m.pAway === maxP ? 'font-bold text-blue-700' : ''}">${oddsPct(m.pAway)}</td>
         <td class="px-2 py-2 whitespace-nowrap">${predictionLabel}</td>
         <td class="px-2 py-2 whitespace-nowrap">
           ${predictionCorrect === null
@@ -1507,10 +1544,10 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
               ? '<span class="font-semibold text-emerald-700">Ja</span>'
               : '<span class="font-semibold text-rose-700">Nein</span>'}
         </td>
-        <td class="hidden px-2 py-2 whitespace-nowrap md:table-cell">${m.xgHome.toFixed(2)} : ${m.xgAway.toFixed(2)}</td>
+        <td class="hidden px-2 py-2 whitespace-nowrap md:table-cell">${m.xgHome.toFixed(1)} : ${m.xgAway.toFixed(1)}</td>
         <td class="px-2 py-2">
           ${m.finished
-            ? '<span class="rounded bg-slate-200 px-2 py-1 text-xs font-semibold text-slate-700">gespielt</span>'
+            ? `<span class="rounded px-2 py-1 text-xs font-semibold ${playedBadgeClass}">gespielt</span>`
             : `
               <div class="flex items-center gap-1">
                 <a href="${h(hrefH)}" class="rounded px-2 py-1 text-xs font-semibold ${rowOverride === 'H' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">H</a>

@@ -1,6 +1,6 @@
 # Backtest & Tuning (2. Bundesliga)
 
-Generated: 2026-02-24T16:04:52.526Z
+Generated: 2026-02-24T16:29:23.141Z
 Seasons: 30
 Objective: min(1.000*logLoss + 0.100*rankMae + 0.350*ECE - 0.030*BalancedHit - 0.020*Pairwise - 0.020*Spearman - 0.015*Top3Hit)
 Ranking rounds for rank metrics: 10-30

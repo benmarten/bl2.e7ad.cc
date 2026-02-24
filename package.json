@@ -4,8 +4,7 @@
     "dev": "DEV_AUTORELOAD=1 node --watch server.ts",
     "fetch:current": "node fetch-current-season.js",
     "fetch:remaining": "node fetch-remaining-fixtures-openligadb.js",
-    "predict:table": "node project-table.js",
-    "refresh:prediction": "npm run -s fetch:remaining && npm run -s predict:table",
+    "refresh:prediction": "npm run -s fetch:remaining",
     "backtest:tune": "node scripts/backtest-tune.ts",
     "import:historical": "node scripts/import-historical-openligadb.js",
     "import:historical:fd": "node scripts/import-historical-footballdata.js"

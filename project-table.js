@@ -83,8 +83,9 @@ function teamModel(table, allFixtures = null) {
     const gapg = t.played > 0 ? (t.ga / t.played) : 0;
     const attRaw = gfpg / avgGoalsPerTeamGame;
     const defRaw = gapg / avgGoalsPerTeamGame;
-    const att = FORM_WEIGHT * attRaw + (1 - FORM_WEIGHT);
-    const def = FORM_WEIGHT * defRaw + (1 - FORM_WEIGHT);
+    const shrink = t.played / (t.played + 8);
+    const att = 1 + ((FORM_WEIGHT * attRaw + (1 - FORM_WEIGHT)) - 1) * shrink;
+    const def = 1 + ((FORM_WEIGHT * defRaw + (1 - FORM_WEIGHT)) - 1) * shrink;
     const remaining = Math.max(TOTAL_MATCHES - t.played, 0);
     const ppg = t.played > 0 ? (t.points / t.played) : 0;
     const gdpg = t.played > 0 ? ((t.gf - t.ga) / t.played) : 0;
@@ -108,6 +109,7 @@ function teamModel(table, allFixtures = null) {
       defHome: Number.isFinite(defHome) ? defHome : def,
       attAway: Number.isFinite(attAway) ? attAway : att,
       defAway: Number.isFinite(defAway) ? defAway : def,
+      baseGoals: avgGoalsPerTeamGame,
       ppg,
       gdpg,
     };
@@ -265,8 +267,11 @@ function simulateSeasonSynthetic(baseTeams) {
       const pAway = powerByTeam.get(away.team) || 0;
       const rawTilt = Math.exp(POWER_TILT * (pHome - pAway));
       const tilt = Math.max(1 / XG_RATIO_CAP, Math.min(XG_RATIO_CAP, rawTilt));
-      const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * (home.attHome || home.att) * (away.defAway || away.def) * tilt);
-      const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * (away.attAway || away.att) * (home.defHome || home.def) / tilt);
+      const baseGoals = Number.isFinite(Number(home.baseGoals))
+        ? Number(home.baseGoals)
+        : (Number.isFinite(Number(away.baseGoals)) ? Number(away.baseGoals) : 1.35);
+      const lambdaHome = Math.max(0.05, (baseGoals * HOME_ADVANTAGE) * (home.attHome || home.att) * (away.defAway || away.def) * tilt);
+      const lambdaAway = Math.max(0.05, (baseGoals / HOME_ADVANTAGE) * (away.attAway || away.att) * (home.defHome || home.def) / tilt);
       const gHome = poisson(lambdaHome);
       const gAway = poisson(lambdaAway);
 
@@ -312,8 +317,11 @@ function simulateSeasonWithFixtures(baseTeams, fixtures) {
     const pAway = powerByTeam.get(away.team) || 0;
     const rawTilt = Math.exp(POWER_TILT * (pHome - pAway));
     const tilt = Math.max(1 / XG_RATIO_CAP, Math.min(XG_RATIO_CAP, rawTilt));
-    const lambdaHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * (home.attHome || home.att) * (away.defAway || away.def) * tilt);
-    const lambdaAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * (away.attAway || away.att) * (home.defHome || home.def) / tilt);
+    const baseGoals = Number.isFinite(Number(home.baseGoals))
+      ? Number(home.baseGoals)
+      : (Number.isFinite(Number(away.baseGoals)) ? Number(away.baseGoals) : 1.35);
+    const lambdaHome = Math.max(0.05, (baseGoals * HOME_ADVANTAGE) * (home.attHome || home.att) * (away.defAway || away.def) * tilt);
+    const lambdaAway = Math.max(0.05, (baseGoals / HOME_ADVANTAGE) * (away.attAway || away.att) * (home.defHome || home.def) / tilt);
     const gHome = poisson(lambdaHome);
     const gAway = poisson(lambdaAway);
 

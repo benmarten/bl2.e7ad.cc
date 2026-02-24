@@ -2,10 +2,10 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_MODEL_CONFIG = Object.freeze({
-  homeAdv: 1.12,
-  formWeight: 0.8,
-  powerTilt: 0.08,
-  xgRatioCap: 2.0,
+  homeAdv: 1.15,
+  formWeight: 0.55,
+  powerTilt: 0.04,
+  xgRatioCap: 1.6,
 });
 
 function numOrDefault(v, d) {

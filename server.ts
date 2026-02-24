@@ -34,6 +34,7 @@ const DYNAMIC_SIM_REFIT = process.env.DYNAMIC_SIM_REFIT !== '0';
 const PI_LEVELS = [80, 90, 95];
 const REFRESH_TOKEN = String(process.env.REFRESH_TOKEN || '');
 const SNAPSHOT_SIMS = Number(process.env.SNAPSHOT_SIMS || 3000);
+const REFRESH_SUMMARY_SIMS = Number(process.env.REFRESH_SUMMARY_SIMS || 30000);
 
 const TEAM_ICON_FALLBACKS = {
   'fc schalke 04': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2009/fussball/vereine/xxl/2.png',
@@ -133,6 +134,46 @@ function writeJson(filePath, value) {
   fs.writeFileSync(filePath, JSON.stringify(value, null, 2));
 }
 
+function generateBaselineSummaryDoc(currentTable, remainingFixtures) {
+  const { lowQ, highQ } = piBounds(95);
+  const summaryRows = simulateSummaryFromSnapshot(
+    currentTable || [],
+    remainingFixtures || [],
+    null,
+    'none',
+    null,
+    REFRESH_SUMMARY_SIMS,
+    lowQ,
+    highQ
+  ).map((r) => ({
+    ...r,
+    // Keep compatibility with older report consumers.
+    p05: r.pLow,
+    p95: r.pHigh,
+  }));
+  return {
+    generatedAt: new Date().toISOString(),
+    sims: REFRESH_SUMMARY_SIMS,
+    sourceTable: path.relative(__dirname, CURRENT_TABLE_PATH),
+    sourceFixtures: path.relative(__dirname, REMAINING_FIXTURES_PATH),
+    summary: summaryRows,
+  };
+}
+
+function tryWriteBaselineSummaryFromFiles() {
+  const currentTable = readJson(CURRENT_TABLE_PATH, null);
+  const remainingFixtures = readJson(REMAINING_FIXTURES_PATH, null);
+  if (!Array.isArray(currentTable) || currentTable.length === 0) {
+    throw new Error(`Missing/invalid table data at ${CURRENT_TABLE_PATH}`);
+  }
+  if (!Array.isArray(remainingFixtures)) {
+    throw new Error(`Missing/invalid fixtures data at ${REMAINING_FIXTURES_PATH}`);
+  }
+  const doc = generateBaselineSummaryDoc(currentTable, remainingFixtures);
+  writeJson(SUMMARY_PATH, doc);
+  return doc;
+}
+
 function shouldRefreshNow() {
   const now = berlinNowParts();
   const currentWeek = isoWeekKeyFromLocalDate(now.year, now.month, now.day);
@@ -156,16 +197,25 @@ function runRefresh(reason = 'scheduled') {
   const startedAt = new Date().toISOString();
   console.log(`[refresh] start (${reason}) ${startedAt}`);
 
-  exec('npm run -s refresh:prediction', { cwd: __dirname, env: process.env }, (error, stdout, stderr) => {
+  exec('npm run -s fetch:remaining', { cwd: __dirname, env: process.env }, (error, stdout, stderr) => {
     const finishedAt = new Date().toISOString();
-    const ok = !error;
+    let ok = !error;
+    let extraError = null;
+    if (ok) {
+      try {
+        tryWriteBaselineSummaryFromFiles();
+      } catch (e) {
+        ok = false;
+        extraError = String(e && e.message ? e.message : e);
+      }
+    }
     const week = getCurrentWeekKey();
     writeJson(STATE_PATH, {
       lastRefreshWeek: ok ? week : readJson(STATE_PATH, {}).lastRefreshWeek || null,
       lastAttemptAt: startedAt,
       lastFinishedAt: finishedAt,
       lastStatus: ok ? 'ok' : 'error',
-      lastError: error ? String(error.message || error) : null,
+      lastError: error ? String(error.message || error) : extraError,
       lastStdoutTail: (stdout || '').split('\n').slice(-20),
       lastStderrTail: (stderr || '').split('\n').slice(-20),
     });
@@ -361,10 +411,11 @@ function buildTeamStrengths(currentTable, allFixtures = null) {
       defHome: Number.isFinite(defHome) ? defHome : def,
       attAway: Number.isFinite(attAway) ? attAway : att,
       defAway: Number.isFinite(defAway) ? defAway : def,
+      baseGoals: avgGoalsPerTeamGame,
       power
     });
   }
-  byTeam.meta = { drawRate };
+  byTeam.meta = { drawRate, avgGoalsPerTeamGame };
   return byTeam;
 }
 
@@ -412,8 +463,11 @@ function matchProbabilities(lambdaHome, lambdaAway, maxGoals = 9) {
 function adjustedXG(hs, as) {
   const rawTilt = Math.exp(POWER_TILT * (hs.power - as.power));
   const tilt = Math.max(1 / XG_RATIO_CAP, Math.min(XG_RATIO_CAP, rawTilt));
-  const xgHome = Math.max(0.05, (1.35 * HOME_ADVANTAGE) * (hs.attHome || hs.att) * (as.defAway || as.def) * tilt);
-  const xgAway = Math.max(0.05, (1.35 / HOME_ADVANTAGE) * (as.attAway || as.att) * (hs.defHome || hs.def) / tilt);
+  const baseGoals = Number.isFinite(Number(hs.baseGoals))
+    ? Number(hs.baseGoals)
+    : (Number.isFinite(Number(as.baseGoals)) ? Number(as.baseGoals) : 1.35);
+  const xgHome = Math.max(0.05, (baseGoals * HOME_ADVANTAGE) * (hs.attHome || hs.att) * (as.defAway || as.def) * tilt);
+  const xgAway = Math.max(0.05, (baseGoals / HOME_ADVANTAGE) * (as.attAway || as.att) * (hs.defHome || hs.def) / tilt);
   return { xgHome, xgAway, tilt };
 }
 
@@ -1135,7 +1189,15 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   const { level: pi, lowQ, highQ } = piBounds(piLevel);
   const overrideMap = parseOverrideEntries(overrideEntries);
   const strengthsNow = buildTeamStrengths(currentTable || [], allFixtures || []);
-  const liveSummary = simulateSummaryFromSnapshot(currentTable || [], remainingFixtures || [], selectedTeam, scenario, overrideMap, SNAPSHOT_SIMS, lowQ, highQ);
+  const shouldUseLiveSummary = Boolean(
+    selectedTeam ||
+    scenario !== 'none' ||
+    overrideMap.size > 0 ||
+    snapshotFilter !== 'current'
+  );
+  const liveSummary = shouldUseLiveSummary
+    ? simulateSummaryFromSnapshot(currentTable || [], remainingFixtures || [], selectedTeam, scenario, overrideMap, SNAPSHOT_SIMS, lowQ, highQ)
+    : null;
   const rowsSource = liveSummary || rows;
   const snapshotMdLimit = snapshotFilter === 'current' ? null : Number(snapshotFilter);
   const upcomingMatchesAll = getNextMatchPredictions(currentTable || [], remainingFixtures || [], allFixtures || [], selectedTeam, scenario, true, overrideMap);
@@ -1705,8 +1767,8 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>2. Bundesliga Prognose</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script defer src="https://ua.e7ad.cc/script.js" data-website-id="b1361602-52df-47dc-b98c-8ee36da4505c"></script>
 </head>
 <body class="bg-slate-100 text-slate-900">
@@ -2262,7 +2324,14 @@ app.get('/__dev/version', (c) => {
 });
 
 app.get('/api/summary', (c) => {
-  const summary = readJson(SUMMARY_PATH, null);
+  let summary = readJson(SUMMARY_PATH, null);
+  if (!summary) {
+    try {
+      summary = tryWriteBaselineSummaryFromFiles();
+    } catch (_) {
+      // keep null and return 404 below
+    }
+  }
   if (!summary) return c.json({ error: 'prediction summary not found' }, 404);
   const state = readJson(STATE_PATH, {});
   return c.json({ summary, state, refreshRunning });
@@ -2284,7 +2353,7 @@ app.post('/refresh', async (c) => {
 });
 
 app.get('/', (c) => {
-  const summary = readJson(SUMMARY_PATH, null);
+  let summary = readJson(SUMMARY_PATH, null);
   const state = readJson(STATE_PATH, {});
   const currentTableRaw = readJson(CURRENT_TABLE_PATH, []);
   const remainingFixturesRaw = readJson(REMAINING_FIXTURES_PATH, []);
@@ -2317,6 +2386,14 @@ app.get('/', (c) => {
   const queryPi = String(piBounds(c.req.query('pi') || '95').level);
   const url = new URL(c.req.url);
   const queryOverrideEntries = url.searchParams.getAll('ov').slice(0, 400);
+  if (!summary) {
+    try {
+      summary = generateBaselineSummaryDoc(currentTableRaw, remainingFixturesRaw);
+      writeJson(SUMMARY_PATH, summary);
+    } catch (_) {
+      // keep null and return 503 below
+    }
+  }
   if (!summary) {
     return c.html('<h1>Noch keine Prognosedaten</h1><p>Bitte zuerst `npm run refresh:prediction` ausführen.</p>', 503);
   }

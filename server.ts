@@ -41,6 +41,7 @@ const TEAM_ICON_FALLBACKS = {
   'fc schalke 04': 'https://mediadb.kicker.de/2009/fussball/vereine/xxl/2.png',
   'sv darmstadt 98': 'https://mediadb.kicker.de/2016/fussball/vereine/xxl/98_20150723389.png',
   'sv elversberg': 'https://mediadb.kicker.de/2022/fussball/vereine/xxl/118_20220627349.png',
+  'sv 07 elversberg': 'https://mediadb.kicker.de/2022/fussball/vereine/xxl/118_20220627349.png',
   'sc paderborn 07': 'https://mediadb.kicker.de/2018/fussball/vereine/xxl/109_20180329773.png',
   'hannover 96': 'https://mediadb.kicker.de/2009/fussball/vereine/xxl/58_20150226091.png',
   '1 fc kaiserslautern': 'https://mediadb.kicker.de/2017/fussball/vereine/xxl/37_20161215433.png',
@@ -49,6 +50,7 @@ const TEAM_ICON_FALLBACKS = {
   'karlsruher sc': 'https://mediadb.kicker.de/2016/fussball/vereine/xxl/6_20150721308.png',
   'vfl bochum': 'https://mediadb.kicker.de/2021/fussball/vereine/xxl/8_20200804901.png',
   'arminia bielefeld': 'https://mediadb.kicker.de/2019/fussball/vereine/xxl/10_20191127726.png',
+  'dsc arminia bielefeld': 'https://mediadb.kicker.de/2019/fussball/vereine/xxl/10_20191127726.png',
   'fortuna duesseldorf': 'https://mediadb.kicker.de/2009/fussball/vereine/xxl/13.png',
   'eintracht braunschweig': 'https://mediadb.kicker.de/2018/fussball/vereine/xxl/41_20190430543.png',
   'holstein kiel': 'https://mediadb.kicker.de/2021/fussball/vereine/xxl/1297_20210310772.png',
@@ -62,6 +64,7 @@ const TEAM_COLOR_OVERRIDES = {
   'fc schalke 04': '#004b97',
   'sv darmstadt 98': '#0d3b66',
   'sv elversberg': '#111827',
+  'sv 07 elversberg': '#111827',
   'sc paderborn 07': '#0ea5e9',
   'hannover 96': '#15803d',
   '1 fc kaiserslautern': '#b91c1c',
@@ -70,6 +73,7 @@ const TEAM_COLOR_OVERRIDES = {
   'karlsruher sc': '#2563eb',
   'vfl bochum': '#0f766e',
   'arminia bielefeld': '#0f172a',
+  'dsc arminia bielefeld': '#0f172a',
   'fortuna duesseldorf': '#dc2626',
   'eintracht braunschweig': '#f59e0b',
   'holstein kiel': '#2563eb',
@@ -2273,10 +2277,15 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
       }
 
       const iconImgs = {};
+      let chartInstance = null;
       for (const [team, url] of Object.entries(iconByTeam || {})) {
         if (!url) continue;
         const img = new Image();
-        img.crossOrigin = 'anonymous';
+        img.referrerPolicy = 'no-referrer';
+        img.decoding = 'async';
+        img.onload = () => {
+          if (chartInstance) chartInstance.draw();
+        };
         img.src = url;
         iconImgs[team] = img;
       }
@@ -2331,7 +2340,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
         }
       };
 
-      new Chart(ctx, {
+      chartInstance = new Chart(ctx, {
         type: 'line',
         data: {
           labels,

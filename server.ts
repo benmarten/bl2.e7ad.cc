@@ -38,24 +38,24 @@ const REFRESH_SUMMARY_SIMS = Number(process.env.REFRESH_SUMMARY_SIMS || 30000);
 const LIVE_COMPUTE_CACHE_MAX = Number(process.env.LIVE_COMPUTE_CACHE_MAX || 300);
 
 const TEAM_ICON_FALLBACKS = {
-  'fc schalke 04': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2009/fussball/vereine/xxl/2.png',
-  'sv darmstadt 98': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2016/fussball/vereine/xxl/98_20150723389.png',
+  'fc schalke 04': 'https://mediadb.kicker.de/2009/fussball/vereine/xxl/2.png',
+  'sv darmstadt 98': 'https://mediadb.kicker.de/2016/fussball/vereine/xxl/98_20150723389.png',
   'sv elversberg': 'https://mediadb.kicker.de/2022/fussball/vereine/xxl/118_20220627349.png',
-  'sc paderborn 07': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2018/fussball/vereine/xxl/109_20180329773.png',
-  'hannover 96': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2009/fussball/vereine/xxl/58_20150226091.png',
-  '1 fc kaiserslautern': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2017/fussball/vereine/xxl/37_20161215433.png',
-  'hertha bsc': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2024/fussball/vereine/xxl/29_20240220737.png',
-  '1 fc nuernberg': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2013/fussball/vereine/xxl/81_20150310408.png',
-  'karlsruher sc': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2016/fussball/vereine/xxl/6_20150721308.png',
-  'vfl bochum': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2021/fussball/vereine/xxl/8_20200804901.png',
+  'sc paderborn 07': 'https://mediadb.kicker.de/2018/fussball/vereine/xxl/109_20180329773.png',
+  'hannover 96': 'https://mediadb.kicker.de/2009/fussball/vereine/xxl/58_20150226091.png',
+  '1 fc kaiserslautern': 'https://mediadb.kicker.de/2017/fussball/vereine/xxl/37_20161215433.png',
+  'hertha bsc': 'https://mediadb.kicker.de/2024/fussball/vereine/xxl/29_20240220737.png',
+  '1 fc nuernberg': 'https://mediadb.kicker.de/2013/fussball/vereine/xxl/81_20150310408.png',
+  'karlsruher sc': 'https://mediadb.kicker.de/2016/fussball/vereine/xxl/6_20150721308.png',
+  'vfl bochum': 'https://mediadb.kicker.de/2021/fussball/vereine/xxl/8_20200804901.png',
   'arminia bielefeld': 'https://mediadb.kicker.de/2019/fussball/vereine/xxl/10_20191127726.png',
-  'fortuna duesseldorf': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2009/fussball/vereine/xxl/13.png',
-  'eintracht braunschweig': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2018/fussball/vereine/xxl/41_20190430543.png',
-  'holstein kiel': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2021/fussball/vereine/xxl/1297_20210310772.png',
-  'preussen muenster': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2020/fussball/vereine/xxl/104_20200531865.png',
-  '1 fc magdeburg': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2024/fussball/vereine/xxl/128_20240201949.png',
-  'dynamo dresden': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2015/fussball/vereine/xxl/65_20150401670.png',
-  'spvgg greuther fuerth': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2025/fussball/vereine/xxl/82_20240808868.png'
+  'fortuna duesseldorf': 'https://mediadb.kicker.de/2009/fussball/vereine/xxl/13.png',
+  'eintracht braunschweig': 'https://mediadb.kicker.de/2018/fussball/vereine/xxl/41_20190430543.png',
+  'holstein kiel': 'https://mediadb.kicker.de/2021/fussball/vereine/xxl/1297_20210310772.png',
+  'preussen muenster': 'https://mediadb.kicker.de/2020/fussball/vereine/xxl/104_20200531865.png',
+  '1 fc magdeburg': 'https://mediadb.kicker.de/2024/fussball/vereine/xxl/128_20240201949.png',
+  'dynamo dresden': 'https://mediadb.kicker.de/2015/fussball/vereine/xxl/65_20150401670.png',
+  'spvgg greuther fuerth': 'https://mediadb.kicker.de/2025/fussball/vereine/xxl/82_20240808868.png'
 };
 
 const TEAM_COLOR_OVERRIDES = {
@@ -78,8 +78,6 @@ const TEAM_COLOR_OVERRIDES = {
   'dynamo dresden': '#f59e0b',
   'spvgg greuther fuerth': '#15803d'
 };
-const FORCE_FALLBACK_ICON_TEAMS = new Set(['sv elversberg', 'arminia bielefeld']);
-
 let refreshRunning = false;
 const LIVE_COMPUTE_CACHE = new Map();
 
@@ -1335,9 +1333,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
   }
   const iconUrlForTeam = (team) => {
     const key = teamKey(team);
-    if (FORCE_FALLBACK_ICON_TEAMS.has(key)) {
-      return TEAM_ICON_FALLBACKS[key] || null;
-    }
+    if (TEAM_ICON_FALLBACKS[key]) return TEAM_ICON_FALLBACKS[key];
     const dynamic = iconByTeam.get(team);
     if (dynamic) return dynamic;
     return TEAM_ICON_FALLBACKS[key] || null;

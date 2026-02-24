@@ -2,5 +2,7 @@
   "homeAdv": 1.15,
   "formWeight": 0.55,
   "powerTilt": 0.04,
-  "xgRatioCap": 1.6
+  "xgRatioCap": 1.6,
+  "momentumWeight": 0,
+  "momentumWindow": 5
 }

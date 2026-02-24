@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-02-23T21:40:09.172Z",
+  "generatedAt": "2026-02-24T16:04:52.526Z",
   "seasons": [
     "2bundesliga-1993-1994.json",
     "2bundesliga-1994-1995.json",
@@ -32,7 +32,7 @@
     "2bundesliga-2023-2024.json",
     "2bundesliga-2024-2025.json"
   ],
-  "objective": "min(logLoss + 0.10*rankMae + 0.35*ECE - 0.03*BalancedHit - 0.02*Pairwise - 0.02*Spearman - 0.015*Top3Hit)",
+  "objective": "min(1.000*logLoss + 0.100*rankMae + 0.350*ECE - 0.030*BalancedHit - 0.020*Pairwise - 0.020*Spearman - 0.015*Top3Hit)",
   "minRoundRank": 10,
   "maxRoundRank": 30,
   "tried": 180,
@@ -41,7 +41,9 @@
       "homeAdv": 1.15,
       "formWeight": 0.55,
       "powerTilt": 0.04,
-      "xgRatioCap": 1.6
+      "xgRatioCap": 1.6,
+      "momentumWeight": 0,
+      "momentumWindow": 5
     },
     "matches": 9118,
     "logLoss": 1.060790034522114,
@@ -61,7 +63,9 @@
         "homeAdv": 1.15,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 1.6
+        "xgRatioCap": 1.6,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.060790034522114,
@@ -80,7 +84,9 @@
         "homeAdv": 1.15,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 2
+        "xgRatioCap": 2,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.060790034522114,
@@ -99,7 +105,9 @@
         "homeAdv": 1.15,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 2.4
+        "xgRatioCap": 2.4,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.060790034522114,
@@ -118,7 +126,9 @@
         "homeAdv": 1.12,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 1.6
+        "xgRatioCap": 1.6,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.0625897366308992,
@@ -137,7 +147,9 @@
         "homeAdv": 1.12,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 2
+        "xgRatioCap": 2,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.0625897366308992,
@@ -156,7 +168,9 @@
         "homeAdv": 1.12,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 2.4
+        "xgRatioCap": 2.4,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.0625897366308992,
@@ -175,7 +189,9 @@
         "homeAdv": 1.18,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 1.6
+        "xgRatioCap": 1.6,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.0604413921649647,
@@ -194,7 +210,9 @@
         "homeAdv": 1.18,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 2
+        "xgRatioCap": 2,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.0604413921649647,
@@ -213,7 +231,9 @@
         "homeAdv": 1.18,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 2.4
+        "xgRatioCap": 2.4,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.0604413921649647,
@@ -232,7 +252,9 @@
         "homeAdv": 1.1,
         "formWeight": 0.55,
         "powerTilt": 0.04,
-        "xgRatioCap": 1.6
+        "xgRatioCap": 1.6,
+        "momentumWeight": 0,
+        "momentumWindow": 5
       },
       "matches": 9118,
       "logLoss": 1.0646086454620551,
@@ -247,10 +269,2034 @@
       "score": 1.2285909803061685
     }
   ],
+  "leaveOneSeasonOut": {
+    "folds": 30,
+    "objective": "min(1.000*logLoss + 0.100*rankMae + 0.350*ECE - 0.030*BalancedHit - 0.020*Pairwise - 0.020*Spearman - 0.015*Top3Hit)",
+    "outOfSample": {
+      "matches": 9118,
+      "logLoss": 1.060790034522114,
+      "brier": 0.21347494750774254,
+      "hitRate": 0.44428602763763986,
+      "balancedHitRate": 0.36940781703143627,
+      "ece": 0.010955057492920396,
+      "rankMae": 2.148162135863285,
+      "spearman": 0.8322975046037774,
+      "pairwiseAcc": 0.8422137407762732,
+      "top3Hit": 0.7328042328042329,
+      "score": 1.223875995320357
+    },
+    "chosenConfigs": [
+      {
+        "cfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "selected": 30
+      }
+    ],
+    "bySeason": [
+      {
+        "holdout": "2bundesliga-1993-1994.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2241944303491836,
+        "testScore": 1.2245951672288218,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.052252672625193,
+          "brier": 0.21142880250568058,
+          "hitRate": 0.4411764705882353,
+          "balancedHitRate": 0.3282915173237753,
+          "ece": 0.0283546966032363,
+          "rankMae": 2.157142857142857,
+          "spearman": 0.8425349087003221,
+          "pairwiseAcc": 0.8536340852130325,
+          "top3Hit": 0.6349206349206348
+        }
+      },
+      {
+        "holdout": "2bundesliga-1994-1995.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2241022297919777,
+        "testScore": 1.2332108882378972,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0344439670762817,
+          "brier": 0.20741067771167374,
+          "hitRate": 0.46405228758169936,
+          "balancedHitRate": 0.37880079568059105,
+          "ece": 0.028078075738858052,
+          "rankMae": 2.417989417989418,
+          "spearman": 0.7975330483070421,
+          "pairwiseAcc": 0.8129474011826955,
+          "top3Hit": 0.619047619047619
+        }
+      },
+      {
+        "holdout": "2bundesliga-1995-1996.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.220181333415147,
+        "testScore": 1.3312957538171337,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0486650615980366,
+          "brier": 0.21062577797009768,
+          "hitRate": 0.4869281045751634,
+          "balancedHitRate": 0.35755150161330357,
+          "ece": 0.04474254092134339,
+          "rankMae": 3.2063492063492065,
+          "spearman": 0.6895179124281292,
+          "pairwiseAcc": 0.7668845315904143,
+          "top3Hit": 0.9206349206349206
+        }
+      },
+      {
+        "holdout": "2bundesliga-1996-1997.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.225401578021388,
+        "testScore": 1.1807934229242738,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0367295671663823,
+          "brier": 0.20816146439438096,
+          "hitRate": 0.49019607843137253,
+          "balancedHitRate": 0.3899163679808841,
+          "ece": 0.04697705692503321,
+          "rankMae": 1.8677248677248677,
+          "spearman": 0.8682981964715714,
+          "pairwiseAcc": 0.8615001556178028,
+          "top3Hit": 0.8571428571428571
+        }
+      },
+      {
+        "holdout": "2bundesliga-1997-1998.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.22203326470134,
+        "testScore": 1.2777339821257376,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0569549482161293,
+          "brier": 0.2125588590465309,
+          "hitRate": 0.46078431372549017,
+          "balancedHitRate": 0.4011402034657849,
+          "ece": 0.032037369947236334,
+          "rankMae": 2.64021164021164,
+          "spearman": 0.7421986338395007,
+          "pairwiseAcc": 0.7955182072829133,
+          "top3Hit": 0.7777777777777777
+        }
+      },
+      {
+        "holdout": "2bundesliga-1998-1999.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2240595433990493,
+        "testScore": 1.2207423129441601,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0529998104041167,
+          "brier": 0.2115074282680409,
+          "hitRate": 0.4738562091503268,
+          "balancedHitRate": 0.3698971332331526,
+          "ece": 0.04679578785135344,
+          "rankMae": 2.0846560846560847,
+          "spearman": 0.8627942405032188,
+          "pairwiseAcc": 0.8422035480859013,
+          "top3Hit": 0.7936507936507934
+        }
+      },
+      {
+        "holdout": "2bundesliga-1999-2000.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2231268735607204,
+        "testScore": 1.250756006045809,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.055000551091938,
+          "brier": 0.21232379571733812,
+          "hitRate": 0.46078431372549017,
+          "balancedHitRate": 0.3615474698651391,
+          "ece": 0.029495536710809407,
+          "rankMae": 2.4021164021164023,
+          "spearman": 0.751437417072092,
+          "pairwiseAcc": 0.8023653906006849,
+          "top3Hit": 0.8571428571428571
+        }
+      },
+      {
+        "holdout": "2bundesliga-2000-2001.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2248954062337993,
+        "testScore": 1.1956803907075784,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0327678358798495,
+          "brier": 0.20683479198840934,
+          "hitRate": 0.49673202614379086,
+          "balancedHitRate": 0.3791630591630592,
+          "ece": 0.06872015485727291,
+          "rankMae": 1.9682539682539681,
+          "spearman": 0.852376038134552,
+          "pairwiseAcc": 0.8580765639589168,
+          "top3Hit": 0.8253968253968255
+        }
+      },
+      {
+        "holdout": "2bundesliga-2001-2002.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.228014909022004,
+        "testScore": 1.1286610371622778,
+        "test": {
+          "matches": 306,
+          "logLoss": 0.9889025723552157,
+          "brier": 0.19654579172478515,
+          "hitRate": 0.5424836601307189,
+          "balancedHitRate": 0.4290750976005615,
+          "ece": 0.09394318782827059,
+          "rankMae": 1.6507936507936507,
+          "spearman": 0.912329844218389,
+          "pairwiseAcc": 0.8898225957049488,
+          "top3Hit": 0.619047619047619
+        }
+      },
+      {
+        "holdout": "2bundesliga-2002-2003.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2262854327355674,
+        "testScore": 1.1763275159475037,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0500279280591902,
+          "brier": 0.21069131476393443,
+          "hitRate": 0.46078431372549017,
+          "balancedHitRate": 0.3850189319914845,
+          "ece": 0.049226168317918165,
+          "rankMae": 1.6984126984126984,
+          "spearman": 0.8968991105214015,
+          "pairwiseAcc": 0.8736383442265798,
+          "top3Hit": 0.9206349206349207
+        }
+      },
+      {
+        "holdout": "2bundesliga-2003-2004.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2211474986093125,
+        "testScore": 1.328831882639623,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.070748383893892,
+          "brier": 0.2158146732935746,
+          "hitRate": 0.4019607843137255,
+          "balancedHitRate": 0.3050739126504061,
+          "ece": 0.03747270895716062,
+          "rankMae": 2.9153439153439153,
+          "spearman": 0.752125411568136,
+          "pairwiseAcc": 0.785247432306256,
+          "top3Hit": 0.4444444444444443
+        }
+      },
+      {
+        "holdout": "2bundesliga-2005-2006.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2227638123390847,
+        "testScore": 1.2579822617535577,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0667802521478835,
+          "brier": 0.21393014994991813,
+          "hitRate": 0.4934640522875817,
+          "balancedHitRate": 0.3792952375041927,
+          "ece": 0.09150720738892694,
+          "rankMae": 2.1587301587301586,
+          "spearman": 0.8350778908054449,
+          "pairwiseAcc": 0.8356676003734828,
+          "top3Hit": 0.7936507936507935
+        }
+      },
+      {
+        "holdout": "2bundesliga-2006-2007.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2263220084104167,
+        "testScore": 1.1536239163665452,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0494427107280253,
+          "brier": 0.21094051205818168,
+          "hitRate": 0.477124183006536,
+          "balancedHitRate": 0.400888348448768,
+          "ece": 0.047626114345025665,
+          "rankMae": 1.4973544973544974,
+          "spearman": 0.9023047815617476,
+          "pairwiseAcc": 0.8932461873638344,
+          "top3Hit": 0.9523809523809523
+        }
+      },
+      {
+        "holdout": "2bundesliga-2007-2008.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.225544616997731,
+        "testScore": 1.1766284407208114,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0537195470057867,
+          "brier": 0.21200880458736127,
+          "hitRate": 0.45751633986928103,
+          "balancedHitRate": 0.3676478430117848,
+          "ece": 0.020888971766078467,
+          "rankMae": 1.693121693121693,
+          "spearman": 0.8981768145854833,
+          "pairwiseAcc": 0.878929349517585,
+          "top3Hit": 0.4761904761904761
+        }
+      },
+      {
+        "holdout": "2bundesliga-2008-2009.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2249835621777552,
+        "testScore": 1.2049293125242533,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0402799863331003,
+          "brier": 0.20895243900183097,
+          "hitRate": 0.4673202614379085,
+          "balancedHitRate": 0.3714715771366017,
+          "ece": 0.029731620230551484,
+          "rankMae": 2.1005291005291005,
+          "spearman": 0.8491326355103446,
+          "pairwiseAcc": 0.8484282601929661,
+          "top3Hit": 0.7142857142857141
+        }
+      },
+      {
+        "holdout": "2bundesliga-2009-2010.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.220966936509535,
+        "testScore": 1.33840895289486,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.117855321296258,
+          "brier": 0.22687632453379045,
+          "hitRate": 0.3660130718954248,
+          "balancedHitRate": 0.3390455170116187,
+          "ece": 0.09376517383608862,
+          "rankMae": 2.375661375661376,
+          "spearman": 0.8232836994446903,
+          "pairwiseAcc": 0.8263305322128852,
+          "top3Hit": 0.4444444444444442
+        }
+      },
+      {
+        "holdout": "2bundesliga-2010-2011.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2221293512081295,
+        "testScore": 1.3144103974350945,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.1006272772737344,
+          "brier": 0.22420692022966435,
+          "hitRate": 0.3790849673202614,
+          "balancedHitRate": 0.4117581457593725,
+          "ece": 0.11594959023214976,
+          "rankMae": 2.2962962962962963,
+          "spearman": 0.8249545432207972,
+          "pairwiseAcc": 0.8431372549019608,
+          "top3Hit": 0.7142857142857141
+        }
+      },
+      {
+        "holdout": "2bundesliga-2011-2012.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2263486918507147,
+        "testScore": 1.2090330038864923,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0924552773904344,
+          "brier": 0.2221509227204569,
+          "hitRate": 0.3431372549019608,
+          "balancedHitRate": 0.347889623118981,
+          "ece": 0.11946294326297367,
+          "rankMae": 1.3386243386243386,
+          "spearman": 0.9323799695316723,
+          "pairwiseAcc": 0.9053843759726115,
+          "top3Hit": 0.7936507936507937
+        }
+      },
+      {
+        "holdout": "2bundesliga-2012-2013.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2248762056595937,
+        "testScore": 1.2016726680154541,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0555391414534754,
+          "brier": 0.21223058371443257,
+          "hitRate": 0.4477124183006536,
+          "balancedHitRate": 0.3849356975259141,
+          "ece": 0.05766018603160774,
+          "rankMae": 1.873015873015873,
+          "spearman": 0.8723278785198291,
+          "pairwiseAcc": 0.8677248677248679,
+          "top3Hit": 1
+        }
+      },
+      {
+        "holdout": "2bundesliga-2013-2014.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.221225724880995,
+        "testScore": 1.3160014625032994,
+        "test": {
+          "matches": 288,
+          "logLoss": 1.0867890188502942,
+          "brier": 0.2196777291616479,
+          "hitRate": 0.40625,
+          "balancedHitRate": 0.3451503393619853,
+          "ece": 0.039240436792071114,
+          "rankMae": 2.677248677248677,
+          "spearman": 0.7373826723671926,
+          "pairwiseAcc": 0.7976968565203861,
+          "top3Hit": 0.746031746031746
+        }
+      },
+      {
+        "holdout": "2bundesliga-2014-2015.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2246814290551178,
+        "testScore": 1.2302951322579274,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.076327015766247,
+          "brier": 0.21721251943739645,
+          "hitRate": 0.4084967320261438,
+          "balancedHitRate": 0.35311967698782437,
+          "ece": 0.05465220076802095,
+          "rankMae": 1.9047619047619047,
+          "spearman": 0.8784215440562191,
+          "pairwiseAcc": 0.8618113912231561,
+          "top3Hit": 0.6825396825396823
+        }
+      },
+      {
+        "holdout": "2bundesliga-2015-2016.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.223408902251275,
+        "testScore": 1.237589633446373,
+        "test": {
+          "matches": 294,
+          "logLoss": 1.0655095223054545,
+          "brier": 0.2143640067658568,
+          "hitRate": 0.445578231292517,
+          "balancedHitRate": 0.3824183185652081,
+          "ece": 0.01917254750429583,
+          "rankMae": 2.2169312169312168,
+          "spearman": 0.814438055924124,
+          "pairwiseAcc": 0.8328664799253035,
+          "top3Hit": 0.7936507936507935
+        }
+      },
+      {
+        "holdout": "2bundesliga-2016-2017.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2237647914916876,
+        "testScore": 1.2590845468415937,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0598649908883941,
+          "brier": 0.21299308231678454,
+          "hitRate": 0.4150326797385621,
+          "balancedHitRate": 0.33390713023721946,
+          "ece": 0.045484724400296515,
+          "rankMae": 2.375661375661376,
+          "spearman": 0.7641161727849034,
+          "pairwiseAcc": 0.8054777466542175,
+          "top3Hit": 0.857142857142857
+        }
+      },
+      {
+        "holdout": "2bundesliga-2017-2018.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2206641707869395,
+        "testScore": 1.3372007543377231,
+        "test": {
+          "matches": 298,
+          "logLoss": 1.0988251810748562,
+          "brier": 0.2222937673344047,
+          "hitRate": 0.3859060402684564,
+          "balancedHitRate": 0.32592642148992024,
+          "ece": 0.05259828041434507,
+          "rankMae": 2.740740740740741,
+          "spearman": 0.7536979704162367,
+          "pairwiseAcc": 0.7961406784936199,
+          "top3Hit": 0.8888888888888887
+        }
+      },
+      {
+        "holdout": "2bundesliga-2018-2019.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.223677022982101,
+        "testScore": 1.2373213615596335,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0737306934963697,
+          "brier": 0.21625104555634467,
+          "hitRate": 0.4411764705882353,
+          "balancedHitRate": 0.3760890151515151,
+          "ece": 0.04915546085085229,
+          "rankMae": 2.0105820105820107,
+          "spearman": 0.8576834242468917,
+          "pairwiseAcc": 0.8474945533769065,
+          "top3Hit": 0.6190476190476188
+        }
+      },
+      {
+        "holdout": "2bundesliga-2019-2020.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2227653058281052,
+        "testScore": 1.2631881474548479,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0678852949701976,
+          "brier": 0.21476423447717327,
+          "hitRate": 0.434640522875817,
+          "balancedHitRate": 0.37224702380952385,
+          "ece": 0.019824545373959765,
+          "rankMae": 2.417989417989418,
+          "spearman": 0.7904565334905892,
+          "pairwiseAcc": 0.8229069405539995,
+          "top3Hit": 0.6666666666666664
+        }
+      },
+      {
+        "holdout": "2bundesliga-2020-2021.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2244991719819625,
+        "testScore": 1.216573560243569,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0453973340449012,
+          "brier": 0.20929584510134508,
+          "hitRate": 0.4738562091503268,
+          "balancedHitRate": 0.3801328502415459,
+          "ece": 0.04168845007059886,
+          "rankMae": 2.126984126984127,
+          "spearman": 0.8289842252690549,
+          "pairwiseAcc": 0.8350451291627763,
+          "top3Hit": 0.7619047619047619
+        }
+      },
+      {
+        "holdout": "2bundesliga-2021-2022.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.224401563365243,
+        "testScore": 1.2239012301405032,
+        "test": {
+          "matches": 291,
+          "logLoss": 1.0703472599632426,
+          "brier": 0.2153550679567359,
+          "hitRate": 0.4261168384879725,
+          "balancedHitRate": 0.37794198386017164,
+          "ece": 0.02822887967222406,
+          "rankMae": 1.9894179894179893,
+          "spearman": 0.8577817091748979,
+          "pairwiseAcc": 0.8506069094304388,
+          "top3Hit": 0.6507936507936507
+        }
+      },
+      {
+        "holdout": "2bundesliga-2023-2024.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2238803116776025,
+        "testScore": 1.232614237348371,
+        "test": {
+          "matches": 297,
+          "logLoss": 1.0540075340799204,
+          "brier": 0.21150864061142524,
+          "hitRate": 0.45791245791245794,
+          "balancedHitRate": 0.35564080704745665,
+          "ece": 0.03266347684635872,
+          "rankMae": 2.2169312169312168,
+          "spearman": 0.8179763133323505,
+          "pairwiseAcc": 0.8387799564270153,
+          "top3Hit": 0.7142857142857143
+        }
+      },
+      {
+        "holdout": "2bundesliga-2024-2025.json",
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "trainScore": 1.2260063991548926,
+        "testScore": 1.1804694245221323,
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0718021972526863,
+          "brier": 0.2159970745035009,
+          "hitRate": 0.41830065359477125,
+          "balancedHitRate": 0.36024110194215225,
+          "ece": 0.061704114726068335,
+          "rankMae": 1.4252873563218391,
+          "spearman": 0.9623035421064976,
+          "pairwiseAcc": 0.9368988974900306,
+          "top3Hit": 0.4444444444444445
+        }
+      }
+    ]
+  },
+  "trainTestSplit": {
+    "mode": "chronological",
+    "trainSeasons": [
+      "2bundesliga-1993-1994.json",
+      "2bundesliga-1994-1995.json",
+      "2bundesliga-1995-1996.json",
+      "2bundesliga-1996-1997.json",
+      "2bundesliga-1997-1998.json",
+      "2bundesliga-1998-1999.json",
+      "2bundesliga-1999-2000.json",
+      "2bundesliga-2000-2001.json",
+      "2bundesliga-2001-2002.json",
+      "2bundesliga-2002-2003.json",
+      "2bundesliga-2003-2004.json",
+      "2bundesliga-2005-2006.json",
+      "2bundesliga-2006-2007.json",
+      "2bundesliga-2007-2008.json",
+      "2bundesliga-2008-2009.json",
+      "2bundesliga-2009-2010.json",
+      "2bundesliga-2010-2011.json",
+      "2bundesliga-2011-2012.json",
+      "2bundesliga-2012-2013.json",
+      "2bundesliga-2013-2014.json",
+      "2bundesliga-2014-2015.json",
+      "2bundesliga-2015-2016.json",
+      "2bundesliga-2016-2017.json",
+      "2bundesliga-2017-2018.json"
+    ],
+    "testSeasons": [
+      "2bundesliga-2018-2019.json",
+      "2bundesliga-2019-2020.json",
+      "2bundesliga-2020-2021.json",
+      "2bundesliga-2021-2022.json",
+      "2bundesliga-2023-2024.json",
+      "2bundesliga-2024-2025.json"
+    ],
+    "chosenCfg": {
+      "homeAdv": 1.15,
+      "formWeight": 0.55,
+      "powerTilt": 0.04,
+      "xgRatioCap": 1.6,
+      "momentumWeight": 0,
+      "momentumWindow": 5
+    },
+    "train": {
+      "matches": 7306,
+      "logLoss": 1.0600293861831047,
+      "brier": 0.213379122809917,
+      "hitRate": 0.44483985765124556,
+      "balancedHitRate": 0.36920725525051984,
+      "ece": 0.012056496855108461,
+      "rankMae": 2.177402998236331,
+      "spearman": 0.8272391412705433,
+      "pairwiseAcc": 0.8389449932019595,
+      "top3Hit": 0.7552910052910052,
+      "score": 1.226260194479695
+    },
+    "test": {
+      "matches": 1812,
+      "logLoss": 1.0638569753415406,
+      "brier": 0.21386131353550927,
+      "hitRate": 0.4420529801324503,
+      "balancedHitRate": 0.37131761551616704,
+      "ece": 0.008373863510598763,
+      "rankMae": 2.0311986863711,
+      "spearman": 0.8525309579367137,
+      "pairwiseAcc": 0.8552887310735279,
+      "top3Hit": 0.6428571428571428,
+      "score": 1.2149689168188134
+    }
+  },
+  "walkForward": {
+    "mode": "walk_forward",
+    "minTrainSeasons": 12,
+    "testHorizon": 1,
+    "step": 1,
+    "folds": 18,
+    "objective": "min(1.000*logLoss + 0.100*rankMae + 0.350*ECE - 0.030*BalancedHit - 0.020*Pairwise - 0.020*Spearman - 0.015*Top3Hit)",
+    "inSample": {
+      "matches": 112551,
+      "logLoss": 1.055550655111908,
+      "brier": 0.21229884463534474,
+      "hitRate": 0.45609545894749937,
+      "balancedHitRate": 0.3717498641396131,
+      "ece": 0.016581202278513774,
+      "rankMae": 2.17030168390523,
+      "spearman": 0.8293393376885931,
+      "pairwiseAcc": 0.8396102501387179,
+      "top3Hit": 0.7452875825491737,
+      "score": 1.2226734428809385
+    },
+    "outOfSample": {
+      "matches": 5446,
+      "logLoss": 1.0717309943176616,
+      "brier": 0.21611434900749296,
+      "hitRate": 0.4289386705839148,
+      "balancedHitRate": 0.3665719998740343,
+      "ece": 0.05428569524422579,
+      "rankMae": 2.0712461229702606,
+      "spearman": 0.8425009003399706,
+      "pairwiseAcc": 0.8492626509948381,
+      "top3Hit": 0.7169312169312166,
+      "score": 1.242269200673281
+    },
+    "chosenConfigs": [
+      {
+        "cfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "selected": 11
+      },
+      {
+        "cfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "selected": 7
+      }
+    ],
+    "byFold": [
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2006-2007.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 3672,
+          "logLoss": 1.0426280533758419,
+          "brier": 0.20912970850267248,
+          "hitRate": 0.48148148148148145,
+          "balancedHitRate": 0.3725718267448082,
+          "ece": 0.02580667256918973,
+          "rankMae": 2.264462081128748,
+          "spearman": 0.8170104299029554,
+          "pairwiseAcc": 0.8315056431929498,
+          "top3Hit": 0.7552910052910052,
+          "score": 1.2226297555443055
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0493353653242676,
+          "brier": 0.2108304391273144,
+          "hitRate": 0.477124183006536,
+          "balancedHitRate": 0.39657664960902533,
+          "ece": 0.04259758335135307,
+          "rankMae": 1.5026455026455026,
+          "spearman": 0.9025013514177602,
+          "pairwiseAcc": 0.892623716153128,
+          "top3Hit": 0.9523809523809523,
+          "score": 1.1524235546363888
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2007-2008.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 3978,
+          "logLoss": 1.0431440004487977,
+          "brier": 0.20926053393533725,
+          "hitRate": 0.48114630467571645,
+          "balancedHitRate": 0.3745995517447001,
+          "ece": 0.02696194696134825,
+          "rankMae": 2.205860805860806,
+          "spearman": 0.8235866546348635,
+          "pairwiseAcc": 0.8362070334206558,
+          "top3Hit": 0.7704517704517705,
+          "score": 1.2171761256011222
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0510513609391925,
+          "brier": 0.21141864275771174,
+          "hitRate": 0.46078431372549017,
+          "balancedHitRate": 0.36532465916564466,
+          "ece": 0.012866619679893056,
+          "rankMae": 1.6984126984126984,
+          "spearman": 0.898373384441496,
+          "pairwiseAcc": 0.8779956427015252,
+          "top3Hit": 0.4761904761904761,
+          "score": 1.1717659702077379
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2008-2009.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 4284,
+          "logLoss": 1.0437088119123972,
+          "brier": 0.20941468456550685,
+          "hitRate": 0.4796918767507003,
+          "balancedHitRate": 0.3740667951569268,
+          "ece": 0.025619287356294297,
+          "rankMae": 2.169614512471656,
+          "spearman": 0.8289285639067658,
+          "pairwiseAcc": 0.8391919340835751,
+          "top3Hit": 0.7494331065759637,
+          "score": 1.213811103321112
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0372086831324467,
+          "brier": 0.20833639979962632,
+          "hitRate": 0.4803921568627451,
+          "balancedHitRate": 0.3734231240388876,
+          "ece": 0.04754717387079274,
+          "rankMae": 2.0846560846560847,
+          "spearman": 0.8495257752223695,
+          "pairwiseAcc": 0.8478057889822596,
+          "top3Hit": 0.7142857142857141,
+          "score": 1.2064521917332878
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2009-2010.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 4590,
+          "logLoss": 1.0432754699937339,
+          "brier": 0.20934279891444812,
+          "hitRate": 0.4797385620915033,
+          "balancedHitRate": 0.37401987942435305,
+          "ece": 0.024204996538088126,
+          "rankMae": 2.163950617283951,
+          "spearman": 0.8303017113278061,
+          "pairwiseAcc": 0.8397661910768207,
+          "top3Hit": 0.747089947089947,
+          "score": 1.2123139768732876
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.1200409562528029,
+          "brier": 0.2273625369130995,
+          "hitRate": 0.37254901960784315,
+          "balancedHitRate": 0.3403609420558573,
+          "ece": 0.09723770908377222,
+          "rankMae": 2.380952380952381,
+          "spearman": 0.8232836994446903,
+          "pairwiseAcc": 0.8263305322128852,
+          "top3Hit": 0.4285714285714284,
+          "score": 1.3425377082039627
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2010-2011.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 4896,
+          "logLoss": 1.0480733128849256,
+          "brier": 0.21046903253936386,
+          "hitRate": 0.4730392156862745,
+          "balancedHitRate": 0.3724739921670884,
+          "ece": 0.02276115052295203,
+          "rankMae": 2.1775132275132276,
+          "spearman": 0.8298630855851113,
+          "pairwiseAcc": 0.8389264623978248,
+          "top3Hit": 0.7271825396825397,
+          "score": 1.2183332894993721
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.1063141160250607,
+          "brier": 0.2256966935672908,
+          "hitRate": 0.369281045751634,
+          "balancedHitRate": 0.3968603089437275,
+          "ece": 0.13113506460206603,
+          "rankMae": 2.2857142857142856,
+          "spearman": 0.8258391075728537,
+          "pairwiseAcc": 0.8443821973233738,
+          "top3Hit": 0.7142857142857141,
+          "score": 1.3247582961266904
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2011-2012.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 5202,
+          "logLoss": 1.0514992424814043,
+          "brier": 0.21136477730571251,
+          "hitRate": 0.4669357939254133,
+          "balancedHitRate": 0.3743831015136812,
+          "ece": 0.021604705157609337,
+          "rankMae": 2.1838779956427015,
+          "spearman": 0.829626380996155,
+          "pairwiseAcc": 0.8392473879816805,
+          "top3Hit": 0.7264239028944911,
+          "score": 1.2219433618824533
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0954269193986084,
+          "brier": 0.22304289136498873,
+          "hitRate": 0.3562091503267974,
+          "balancedHitRate": 0.35805193786845163,
+          "ece": 0.12017715654814624,
+          "rankMae": 1.3544973544973544,
+          "spearman": 0.931593690107622,
+          "pairwiseAcc": 0.9044506691565517,
+          "top3Hit": 0.7936507936507937,
+          "score": 1.2135714524140961
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2012-2013.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 5508,
+          "logLoss": 1.0539396689768046,
+          "brier": 0.21201356142011674,
+          "hitRate": 0.46078431372549017,
+          "balancedHitRate": 0.3737802507100924,
+          "ece": 0.01813562621715402,
+          "rankMae": 2.137801293356849,
+          "spearman": 0.8352912315023476,
+          "pairwiseAcc": 0.8428697924913956,
+          "top3Hit": 0.7301587301587301,
+          "score": 1.2183382585349347
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0572462582693238,
+          "brier": 0.21264810343402185,
+          "hitRate": 0.47058823529411764,
+          "balancedHitRate": 0.40500757373251356,
+          "ece": 0.05227843433322164,
+          "rankMae": 1.8783068783068784,
+          "spearman": 0.8722295935918227,
+          "pairwiseAcc": 0.8677248677248679,
+          "top3Hit": 1,
+          "score": 1.20142508167833
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2013-2014.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 5814,
+          "logLoss": 1.0541136999922003,
+          "brier": 0.21204695836821702,
+          "hitRate": 0.4613003095975232,
+          "balancedHitRate": 0.37554146862584276,
+          "ece": 0.019932616117999662,
+          "rankMae": 2.1241436925647452,
+          "spearman": 0.8372353558228464,
+          "pairwiseAcc": 0.8441779543457889,
+          "top3Hit": 0.7443609022556391,
+          "score": 1.2174445610939921
+        },
+        "test": {
+          "matches": 288,
+          "logLoss": 1.0889994191995913,
+          "brier": 0.22019061107615523,
+          "hitRate": 0.40625,
+          "balancedHitRate": 0.34205944783295994,
+          "ece": 0.055471893765323695,
+          "rankMae": 2.6560846560846563,
+          "spearman": 0.7377758120792178,
+          "pairwiseAcc": 0.7983193277310926,
+          "top3Hit": 0.746031746031746,
+          "score": 1.3218488852042491
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2014-2015.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 6102,
+          "logLoss": 1.055760223612608,
+          "brier": 0.21243131955797223,
+          "hitRate": 0.45870206489675514,
+          "balancedHitRate": 0.3736701661300132,
+          "ece": 0.019074713033958066,
+          "rankMae": 2.150740740740741,
+          "spearman": 0.8322623786356649,
+          "pairwiseAcc": 0.8418850230150541,
+          "top3Hit": 0.7444444444444445,
+          "score": 1.221650727564986
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0775685573217424,
+          "brier": 0.21753465677994635,
+          "hitRate": 0.3888888888888889,
+          "balancedHitRate": 0.32773453921729734,
+          "ece": 0.06760721019023035,
+          "rankMae": 1.9153439153439153,
+          "spearman": 0.8771438399921374,
+          "pairwiseAcc": 0.8608776844070963,
+          "top3Hit": 0.6825396825396823,
+          "score": 1.2379349105201158
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json",
+          "2bundesliga-2014-2015.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2015-2016.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 6408,
+          "logLoss": 1.0568016328065837,
+          "brier": 0.2126750182455384,
+          "hitRate": 0.45536828963795256,
+          "balancedHitRate": 0.3714051163157395,
+          "ece": 0.017061762973422146,
+          "rankMae": 2.139531368102797,
+          "spearman": 0.8343995910812112,
+          "pairwiseAcc": 0.8427894354622942,
+          "top3Hit": 0.7414965986394557,
+          "score": 1.2209180036576268
+        },
+        "test": {
+          "matches": 294,
+          "logLoss": 1.0677238096848796,
+          "brier": 0.2148524488261525,
+          "hitRate": 0.4557823129251701,
+          "balancedHitRate": 0.3895131086142322,
+          "ece": 0.0295987058599784,
+          "rankMae": 2.232804232804233,
+          "spearman": 0.8129637820040297,
+          "pairwiseAcc": 0.8319327731092437,
+          "top3Hit": 0.7936507936507935,
+          "score": 1.2448756937508412
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json",
+          "2bundesliga-2014-2015.json",
+          "2bundesliga-2015-2016.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2016-2017.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.18,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 6702,
+          "logLoss": 1.0572807614252375,
+          "brier": 0.21277053668640686,
+          "hitRate": 0.4553864518054312,
+          "balancedHitRate": 0.37208825953608304,
+          "ece": 0.017327876187955213,
+          "rankMae": 2.143771043771044,
+          "spearman": 0.8334252361231574,
+          "pairwiseAcc": 0.8422959508098828,
+          "top3Hit": 0.7438672438672438,
+          "score": 1.2218875422853746
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.059224838885478,
+          "brier": 0.2128583485370127,
+          "hitRate": 0.4444444444444444,
+          "balancedHitRate": 0.35379545659351014,
+          "ece": 0.031906056408412015,
+          "rankMae": 2.365079365079365,
+          "spearman": 0.7649024522089537,
+          "pairwiseAcc": 0.8064114534702772,
+          "top3Hit": 0.857142857142857,
+          "score": 1.252002610467826
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json",
+          "2bundesliga-2014-2015.json",
+          "2bundesliga-2015-2016.json",
+          "2bundesliga-2016-2017.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2017-2018.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 7008,
+          "logLoss": 1.0583796791514635,
+          "brier": 0.2130000468869294,
+          "hitRate": 0.4473458904109589,
+          "balancedHitRate": 0.3713681934371759,
+          "ece": 0.012718754169138374,
+          "rankMae": 2.152910052910052,
+          "spearman": 0.8304365834816001,
+          "pairwiseAcc": 0.8408060503631916,
+          "top3Hit": 0.7494824016563146,
+          "score": 1.2223141138968112
+        },
+        "test": {
+          "matches": 298,
+          "logLoss": 1.0988251810748562,
+          "brier": 0.2222937673344047,
+          "hitRate": 0.3859060402684564,
+          "balancedHitRate": 0.32592642148992024,
+          "ece": 0.05259828041434507,
+          "rankMae": 2.740740740740741,
+          "spearman": 0.7536979704162367,
+          "pairwiseAcc": 0.7961406784936199,
+          "top3Hit": 0.8888888888888887,
+          "score": 1.3372007543377231
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json",
+          "2bundesliga-2014-2015.json",
+          "2bundesliga-2015-2016.json",
+          "2bundesliga-2016-2017.json",
+          "2bundesliga-2017-2018.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2018-2019.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 7306,
+          "logLoss": 1.0600293861831047,
+          "brier": 0.213379122809917,
+          "hitRate": 0.44483985765124556,
+          "balancedHitRate": 0.36920725525051984,
+          "ece": 0.012056496855108461,
+          "rankMae": 2.177402998236331,
+          "spearman": 0.8272391412705433,
+          "pairwiseAcc": 0.8389449932019595,
+          "top3Hit": 0.7552910052910052,
+          "score": 1.226260194479695
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0737306934963697,
+          "brier": 0.21625104555634467,
+          "hitRate": 0.4411764705882353,
+          "balancedHitRate": 0.3760890151515151,
+          "ece": 0.04915546085085229,
+          "rankMae": 2.0105820105820107,
+          "spearman": 0.8576834242468917,
+          "pairwiseAcc": 0.8474945533769065,
+          "top3Hit": 0.6190476190476188,
+          "score": 1.2373213615596335
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json",
+          "2bundesliga-2014-2015.json",
+          "2bundesliga-2015-2016.json",
+          "2bundesliga-2016-2017.json",
+          "2bundesliga-2017-2018.json",
+          "2bundesliga-2018-2019.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2019-2020.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 7612,
+          "logLoss": 1.0605801744171903,
+          "brier": 0.21349457319883014,
+          "hitRate": 0.44469259064634786,
+          "balancedHitRate": 0.3694369940802398,
+          "ece": 0.012648814678395712,
+          "rankMae": 2.170730158730158,
+          "spearman": 0.8284569125895973,
+          "pairwiseAcc": 0.8392869756089574,
+          "top3Hit": 0.7498412698412699,
+          "score": 1.2263946687936476
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0678852949701976,
+          "brier": 0.21476423447717327,
+          "hitRate": 0.434640522875817,
+          "balancedHitRate": 0.37224702380952385,
+          "ece": 0.019824545373959765,
+          "rankMae": 2.417989417989418,
+          "spearman": 0.7904565334905892,
+          "pairwiseAcc": 0.8229069405539995,
+          "top3Hit": 0.6666666666666664,
+          "score": 1.2631881474548479
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json",
+          "2bundesliga-2014-2015.json",
+          "2bundesliga-2015-2016.json",
+          "2bundesliga-2016-2017.json",
+          "2bundesliga-2017-2018.json",
+          "2bundesliga-2018-2019.json",
+          "2bundesliga-2019-2020.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2020-2021.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 7918,
+          "logLoss": 1.0608624890028457,
+          "brier": 0.21354364068445444,
+          "hitRate": 0.44430411720131346,
+          "balancedHitRate": 0.3695092935957118,
+          "ece": 0.012138990957747536,
+          "rankMae": 2.1802401302401297,
+          "spearman": 0.8269953595473277,
+          "pairwiseAcc": 0.8386569742606897,
+          "top3Hit": 0.7466422466422468,
+          "score": 1.2275371896784053
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0453973340449012,
+          "brier": 0.20929584510134508,
+          "hitRate": 0.4738562091503268,
+          "balancedHitRate": 0.3801328502415459,
+          "ece": 0.04168845007059886,
+          "rankMae": 2.126984126984127,
+          "spearman": 0.8289842252690549,
+          "pairwiseAcc": 0.8350451291627763,
+          "top3Hit": 0.7619047619047619,
+          "score": 1.216573560243569
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json",
+          "2bundesliga-2014-2015.json",
+          "2bundesliga-2015-2016.json",
+          "2bundesliga-2016-2017.json",
+          "2bundesliga-2017-2018.json",
+          "2bundesliga-2018-2019.json",
+          "2bundesliga-2019-2020.json",
+          "2bundesliga-2020-2021.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2021-2022.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 8224,
+          "logLoss": 1.0602870588694397,
+          "brier": 0.21338558797914906,
+          "hitRate": 0.4454036964980545,
+          "balancedHitRate": 0.3700147620138842,
+          "ece": 0.012114262842461648,
+          "rankMae": 2.1782676856750927,
+          "spearman": 0.827069021240725,
+          "pairwiseAcc": 0.8385232022200263,
+          "top3Hit": 0.7472075249853029,
+          "score": 1.2267334192273993
+        },
+        "test": {
+          "matches": 291,
+          "logLoss": 1.0703472599632426,
+          "brier": 0.2153550679567359,
+          "hitRate": 0.4261168384879725,
+          "balancedHitRate": 0.37794198386017164,
+          "ece": 0.02822887967222406,
+          "rankMae": 1.9894179894179893,
+          "spearman": 0.8577817091748979,
+          "pairwiseAcc": 0.8506069094304388,
+          "top3Hit": 0.6507936507936507,
+          "score": 1.2239012301405032
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json",
+          "2bundesliga-2014-2015.json",
+          "2bundesliga-2015-2016.json",
+          "2bundesliga-2016-2017.json",
+          "2bundesliga-2017-2018.json",
+          "2bundesliga-2018-2019.json",
+          "2bundesliga-2019-2020.json",
+          "2bundesliga-2020-2021.json",
+          "2bundesliga-2021-2022.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2023-2024.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 8515,
+          "logLoss": 1.060630866094137,
+          "brier": 0.21345289492847117,
+          "hitRate": 0.44474456840869053,
+          "balancedHitRate": 0.3704695545980872,
+          "ece": 0.011190621636859622,
+          "rankMae": 2.1715230536659105,
+          "spearman": 0.8281659029526597,
+          "pairwiseAcc": 0.8389547631918267,
+          "top3Hit": 0.7437641723356011,
+          "score": 1.2260869264877627
+        },
+        "test": {
+          "matches": 297,
+          "logLoss": 1.0540075340799204,
+          "brier": 0.21150864061142524,
+          "hitRate": 0.45791245791245794,
+          "balancedHitRate": 0.35564080704745665,
+          "ece": 0.03266347684635872,
+          "rankMae": 2.2169312169312168,
+          "spearman": 0.8179763133323505,
+          "pairwiseAcc": 0.8387799564270153,
+          "top3Hit": 0.7142857142857143,
+          "score": 1.232614237348371
+        }
+      },
+      {
+        "trainSeasons": [
+          "2bundesliga-1993-1994.json",
+          "2bundesliga-1994-1995.json",
+          "2bundesliga-1995-1996.json",
+          "2bundesliga-1996-1997.json",
+          "2bundesliga-1997-1998.json",
+          "2bundesliga-1998-1999.json",
+          "2bundesliga-1999-2000.json",
+          "2bundesliga-2000-2001.json",
+          "2bundesliga-2001-2002.json",
+          "2bundesliga-2002-2003.json",
+          "2bundesliga-2003-2004.json",
+          "2bundesliga-2005-2006.json",
+          "2bundesliga-2006-2007.json",
+          "2bundesliga-2007-2008.json",
+          "2bundesliga-2008-2009.json",
+          "2bundesliga-2009-2010.json",
+          "2bundesliga-2010-2011.json",
+          "2bundesliga-2011-2012.json",
+          "2bundesliga-2012-2013.json",
+          "2bundesliga-2013-2014.json",
+          "2bundesliga-2014-2015.json",
+          "2bundesliga-2015-2016.json",
+          "2bundesliga-2016-2017.json",
+          "2bundesliga-2017-2018.json",
+          "2bundesliga-2018-2019.json",
+          "2bundesliga-2019-2020.json",
+          "2bundesliga-2020-2021.json",
+          "2bundesliga-2021-2022.json",
+          "2bundesliga-2023-2024.json"
+        ],
+        "testSeasons": [
+          "2bundesliga-2024-2025.json"
+        ],
+        "chosenCfg": {
+          "homeAdv": 1.15,
+          "formWeight": 0.55,
+          "powerTilt": 0.04,
+          "xgRatioCap": 1.6,
+          "momentumWeight": 0,
+          "momentumWindow": 5
+        },
+        "train": {
+          "matches": 8812,
+          "logLoss": 1.0604076330473573,
+          "brier": 0.21338736570330516,
+          "hitRate": 0.4451883794825238,
+          "balancedHitRate": 0.3700274070703721,
+          "ece": 0.01104909614220796,
+          "rankMae": 2.173088852399197,
+          "spearman": 0.8278145377933387,
+          "pairwiseAcc": 0.8389487353723505,
+          "top3Hit": 0.7427476737821567,
+          "score": 1.2260063991548926
+        },
+        "test": {
+          "matches": 306,
+          "logLoss": 1.0718021972526863,
+          "brier": 0.2159970745035009,
+          "hitRate": 0.41830065359477125,
+          "balancedHitRate": 0.36024110194215225,
+          "ece": 0.061704114726068335,
+          "rankMae": 1.4252873563218391,
+          "spearman": 0.9623035421064976,
+          "pairwiseAcc": 0.9368988974900306,
+          "top3Hit": 0.4444444444444445,
+          "score": 1.1804694245221323
+        }
+      }
+    ]
+  },
   "defaults": {
     "homeAdv": 1.12,
     "formWeight": 0.8,
     "powerTilt": 0.08,
     "xgRatioCap": 2
+  },
+  "momentumDefaults": {
+    "weight": 0,
+    "window": 5
   }
 }

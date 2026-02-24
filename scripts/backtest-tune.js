@@ -15,6 +15,27 @@ const OUT_MODEL_CONFIG = path.join(ROOT, 'data', 'current-season', 'model-config
 const MIN_ROUND_RANK = Number(process.env.BACKTEST_MIN_ROUND_RANK || 10);
 const MAX_ROUND_RANK = Number(process.env.BACKTEST_MAX_ROUND_RANK || 30);
 const ECE_BINS = Number(process.env.BACKTEST_ECE_BINS || 10);
+const OBJ_W_LOGLOSS = toNum(process.env.BACKTEST_W_LOGLOSS, 1.0);
+const OBJ_W_RANKMAE = toNum(process.env.BACKTEST_W_RANKMAE, 0.10);
+const OBJ_W_ECE = toNum(process.env.BACKTEST_W_ECE, 0.35);
+const OBJ_W_BALANCED_HIT = toNum(process.env.BACKTEST_W_BALANCED_HIT, 0.03);
+const OBJ_W_PAIRWISE = toNum(process.env.BACKTEST_W_PAIRWISE, 0.02);
+const OBJ_W_SPEARMAN = toNum(process.env.BACKTEST_W_SPEARMAN, 0.02);
+const OBJ_W_TOP3 = toNum(process.env.BACKTEST_W_TOP3, 0.015);
+const TRAIN_TEST_TEST_SEASONS = Math.max(1, Math.floor(toNum(process.env.BACKTEST_TEST_SEASONS, 6)));
+const WF_MIN_TRAIN_SEASONS = Math.max(3, Math.floor(toNum(process.env.BACKTEST_WF_MIN_TRAIN_SEASONS, 12)));
+const WF_TEST_HORIZON = Math.max(1, Math.floor(toNum(process.env.BACKTEST_WF_TEST_HORIZON, 1)));
+const WF_STEP = Math.max(1, Math.floor(toNum(process.env.BACKTEST_WF_STEP, 1)));
+const BACKTEST_OBJECTIVE = `min(${OBJ_W_LOGLOSS.toFixed(3)}*logLoss + ${OBJ_W_RANKMAE.toFixed(3)}*rankMae + ${OBJ_W_ECE.toFixed(3)}*ECE - ${OBJ_W_BALANCED_HIT.toFixed(3)}*BalancedHit - ${OBJ_W_PAIRWISE.toFixed(3)}*Pairwise - ${OBJ_W_SPEARMAN.toFixed(3)}*Spearman - ${OBJ_W_TOP3.toFixed(3)}*Top3Hit)`;
+
+function toNum(v, fallback) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
 
 function normalizeTeamName(name) {
   return String(name || '')
@@ -93,7 +114,7 @@ function matchProbabilities(lambdaHome, lambdaAway, maxGoals = 9) {
   return { pHome: h, pDraw: d, pAway: a };
 }
 
-function buildStrengths(tableRows, cfg) {
+function buildStrengths(tableRows, cfg, recentByTeam = null) {
   const totalPlayed = tableRows.reduce((s, t) => s + t.played, 0);
   const totalGoals = tableRows.reduce((s, t) => s + t.gf, 0);
   const avgGoalsPerTeamGameRaw = totalPlayed > 0 ? (totalGoals / totalPlayed) : 0;
@@ -131,8 +152,22 @@ function buildStrengths(tableRows, cfg) {
 
   const byTeam = new Map();
   for (const t of rows) {
-    const attRaw = t.gfpg / avgGoalsPerTeamGame;
-    const defRaw = t.gapg / avgGoalsPerTeamGame;
+    let attRaw = t.gfpg / avgGoalsPerTeamGame;
+    let defRaw = t.gapg / avgGoalsPerTeamGame;
+    const w = clamp(toNum(cfg.momentumWeight, 0), 0, 1);
+    const mw = Math.max(1, Math.floor(toNum(cfg.momentumWindow, 5)));
+    if (w > 0 && recentByTeam instanceof Map) {
+      const arr = recentByTeam.get(t.team) || [];
+      const last = arr.slice(-mw);
+      if (last.length > 0) {
+        const momGf = last.reduce((s, x) => s + x.gf, 0) / last.length;
+        const momGa = last.reduce((s, x) => s + x.ga, 0) / last.length;
+        const momAttRaw = momGf / avgGoalsPerTeamGame;
+        const momDefRaw = momGa / avgGoalsPerTeamGame;
+        attRaw = ((1 - w) * attRaw) + (w * momAttRaw);
+        defRaw = ((1 - w) * defRaw) + (w * momDefRaw);
+      }
+    }
     const shrink = t.played / (t.played + 8);
     const att = 1 + ((cfg.formWeight * attRaw + (1 - cfg.formWeight)) - 1) * shrink;
     const def = 1 + ((cfg.formWeight * defRaw + (1 - cfg.formWeight)) - 1) * shrink;
@@ -271,6 +306,7 @@ function loadSeason(filePath) {
 
 function evaluateSeason(season, cfg) {
   const rows = new Map(season.teams.map((t) => [t, makeTeamRow(t)]));
+  const recentByTeam = new Map(season.teams.map((t) => [t, []]));
   const byRound = new Map();
   for (const f of season.fixtures) {
     if (!byRound.has(f.round)) byRound.set(f.round, []);
@@ -299,7 +335,7 @@ function evaluateSeason(season, cfg) {
 
   for (const round of rounds) {
     const roundFixtures = byRound.get(round) || [];
-    const strength = buildStrengths([...rows.values()], cfg);
+    const strength = buildStrengths([...rows.values()], cfg, recentByTeam);
     for (const f of roundFixtures) {
       const hs = strength.get(f.home);
       const as = strength.get(f.away);
@@ -327,12 +363,18 @@ function evaluateSeason(season, cfg) {
       nMatches += 1;
     }
 
-    for (const f of roundFixtures) applyResult(rows, f.home, f.away, f.homeGoals, f.awayGoals);
+    for (const f of roundFixtures) {
+      applyResult(rows, f.home, f.away, f.homeGoals, f.awayGoals);
+      const hPts = f.homeGoals > f.awayGoals ? 3 : (f.homeGoals === f.awayGoals ? 1 : 0);
+      const aPts = f.awayGoals > f.homeGoals ? 3 : (f.homeGoals === f.awayGoals ? 1 : 0);
+      recentByTeam.get(f.home).push({ gf: f.homeGoals, ga: f.awayGoals, points: hPts });
+      recentByTeam.get(f.away).push({ gf: f.awayGoals, ga: f.homeGoals, points: aPts });
+    }
 
     if (round >= MIN_ROUND_RANK && round <= MAX_ROUND_RANK) {
       const rem = season.fixtures.filter((f) => f.round > round);
       const projRows = new Map([...rows.entries()].map(([k, v]) => [k, { ...v }]));
-      const s2 = buildStrengths([...projRows.values()], cfg);
+      const s2 = buildStrengths([...projRows.values()], cfg, recentByTeam);
       for (const f of rem) {
         const hs = s2.get(f.home);
         const as = s2.get(f.away);
@@ -399,17 +441,335 @@ function buildGrid() {
   const formVals = (process.env.BACKTEST_FORM_WEIGHT || '0.55,0.70,0.80,0.90').split(',').map(Number);
   const tiltVals = (process.env.BACKTEST_POWER_TILT || '0.04,0.08,0.12').split(',').map(Number);
   const capVals = (process.env.BACKTEST_XG_RATIO_CAP || '1.6,2.0,2.4').split(',').map(Number);
+  const momentumWeightVals = (process.env.BACKTEST_MOMENTUM_WEIGHT || '0').split(',').map((x) => clamp(toNum(x, 0), 0, 1));
+  const momentumWindowVals = (process.env.BACKTEST_MOMENTUM_WINDOW || '5').split(',').map((x) => Math.max(1, Math.floor(toNum(x, 5))));
   const grid = [];
   for (const homeAdv of homeAdvVals) {
     for (const formWeight of formVals) {
       for (const powerTilt of tiltVals) {
         for (const xgRatioCap of capVals) {
-          grid.push(sanitizeModelConfig({ homeAdv, formWeight, powerTilt, xgRatioCap }));
+          for (const momentumWeight of momentumWeightVals) {
+            for (const momentumWindow of momentumWindowVals) {
+              const base = sanitizeModelConfig({ homeAdv, formWeight, powerTilt, xgRatioCap });
+              grid.push({
+                ...base,
+                momentumWeight,
+                momentumWindow,
+              });
+            }
+          }
         }
       }
     }
   }
   return grid;
+}
+
+function scoreMetrics(m) {
+  return (
+    (OBJ_W_LOGLOSS * m.logLoss) +
+    (OBJ_W_RANKMAE * m.rankMae) +
+    (OBJ_W_ECE * m.ece) -
+    (OBJ_W_BALANCED_HIT * m.balancedHitRate) -
+    (OBJ_W_PAIRWISE * m.pairwiseAcc) -
+    (OBJ_W_SPEARMAN * m.spearman) -
+    (OBJ_W_TOP3 * m.top3Hit)
+  );
+}
+
+function aggregateSeasonMetrics(metricsList) {
+  let matches = 0;
+  let llSum = 0;
+  let brierSum = 0;
+  let hitSum = 0;
+  const aggClassTotal = { H: 0, D: 0, A: 0 };
+  const aggClassHit = { H: 0, D: 0, A: 0 };
+  const aggEceCount = Array.from({ length: ECE_BINS }, () => 0);
+  const aggEceConfSum = Array.from({ length: ECE_BINS }, () => 0);
+  const aggEceAccSum = Array.from({ length: ECE_BINS }, () => 0);
+  let rankMaeSum = 0;
+  let spearmanSum = 0;
+  let pairwiseSum = 0;
+  let top3HitSum = 0;
+  let seasonCount = 0;
+
+  for (const m of metricsList) {
+    if (!m || m.matches === 0) continue;
+    matches += m.matches;
+    llSum += m.logLoss * m.matches;
+    brierSum += m.brier * m.matches;
+    hitSum += m.hitRate * m.matches;
+    aggClassTotal.H += m.classTotal.H;
+    aggClassTotal.D += m.classTotal.D;
+    aggClassTotal.A += m.classTotal.A;
+    aggClassHit.H += m.classHit.H;
+    aggClassHit.D += m.classHit.D;
+    aggClassHit.A += m.classHit.A;
+    for (let bi = 0; bi < ECE_BINS; bi += 1) {
+      aggEceCount[bi] += m.eceBins.count[bi];
+      aggEceConfSum[bi] += m.eceBins.confSum[bi];
+      aggEceAccSum[bi] += m.eceBins.accSum[bi];
+    }
+    rankMaeSum += m.rankMae;
+    spearmanSum += m.spearman;
+    pairwiseSum += m.pairwiseAcc;
+    top3HitSum += m.top3Hit;
+    seasonCount += 1;
+  }
+
+  if (matches === 0 || seasonCount === 0) return null;
+
+  const classRates = ['H', 'D', 'A']
+    .filter((k) => aggClassTotal[k] > 0)
+    .map((k) => aggClassHit[k] / aggClassTotal[k]);
+  const balancedHitRate = classRates.length
+    ? classRates.reduce((a, b) => a + b, 0) / classRates.length
+    : 0;
+
+  let ece = 0;
+  for (let bi = 0; bi < ECE_BINS; bi += 1) {
+    if (!aggEceCount[bi]) continue;
+    const conf = aggEceConfSum[bi] / aggEceCount[bi];
+    const acc = aggEceAccSum[bi] / aggEceCount[bi];
+    ece += (aggEceCount[bi] / matches) * Math.abs(acc - conf);
+  }
+
+  return {
+    matches,
+    logLoss: llSum / matches,
+    brier: brierSum / matches,
+    hitRate: hitSum / matches,
+    balancedHitRate,
+    ece,
+    rankMae: rankMaeSum / seasonCount,
+    spearman: spearmanSum / seasonCount,
+    pairwiseAcc: pairwiseSum / seasonCount,
+    top3Hit: top3HitSum / seasonCount,
+  };
+}
+
+function aggregatePublicMetrics(metricsList) {
+  const list = (metricsList || []).filter((m) => m && Number.isFinite(m.matches) && m.matches > 0);
+  if (!list.length) return null;
+  const totalMatches = list.reduce((s, m) => s + m.matches, 0);
+  const avg = (k) => list.reduce((s, m) => s + (Number(m[k] || 0) * m.matches), 0) / totalMatches;
+  const mean = (k) => list.reduce((s, m) => s + Number(m[k] || 0), 0) / list.length;
+  return {
+    matches: totalMatches,
+    logLoss: avg('logLoss'),
+    brier: avg('brier'),
+    hitRate: avg('hitRate'),
+    balancedHitRate: avg('balancedHitRate'),
+    ece: avg('ece'),
+    rankMae: mean('rankMae'),
+    spearman: mean('spearman'),
+    pairwiseAcc: mean('pairwiseAcc'),
+    top3Hit: mean('top3Hit'),
+  };
+}
+
+function publicResultRow(row) {
+  return {
+    cfg: row.cfg,
+    matches: row.matches,
+    logLoss: row.logLoss,
+    brier: row.brier,
+    hitRate: row.hitRate,
+    balancedHitRate: row.balancedHitRate,
+    ece: row.ece,
+    rankMae: row.rankMae,
+    spearman: row.spearman,
+    pairwiseAcc: row.pairwiseAcc,
+    top3Hit: row.top3Hit,
+    score: row.score,
+  };
+}
+
+function cfgKey(cfg) {
+  const mw = toNum(cfg.momentumWeight, 0);
+  const mwin = Math.floor(toNum(cfg.momentumWindow, 5));
+  return `${cfg.homeAdv.toFixed(4)}|${cfg.formWeight.toFixed(4)}|${cfg.powerTilt.toFixed(4)}|${cfg.xgRatioCap.toFixed(4)}|${mw.toFixed(4)}|${mwin}`;
+}
+
+function runLeaveOneSeasonOut(results, seasonFiles) {
+  const folds = [];
+
+  for (const holdout of seasonFiles) {
+    let bestTrain = null;
+    let bestTrainScore = Number.POSITIVE_INFINITY;
+    let bestTrainMetrics = null;
+
+    for (const row of results) {
+      const trainList = [];
+      for (const f of seasonFiles) {
+        if (f === holdout) continue;
+        const m = row._bySeason[f];
+        if (m) trainList.push(m);
+      }
+      const trainAgg = aggregateSeasonMetrics(trainList);
+      if (!trainAgg) continue;
+      const trainScore = scoreMetrics(trainAgg);
+      if (trainScore < bestTrainScore) {
+        bestTrain = row;
+        bestTrainScore = trainScore;
+        bestTrainMetrics = trainAgg;
+      }
+    }
+
+    if (!bestTrain) continue;
+    const testMetrics = bestTrain._bySeason[holdout];
+    if (!testMetrics) continue;
+    const testScore = scoreMetrics(testMetrics);
+
+    folds.push({
+      holdout,
+      chosenCfg: bestTrain.cfg,
+      trainScore: bestTrainScore,
+      testScore,
+      trainMetrics: bestTrainMetrics,
+      testMetrics,
+    });
+  }
+
+  const aggregatedTest = aggregateSeasonMetrics(folds.map((f) => f.testMetrics));
+  const selectionCounts = new Map();
+  for (const f of folds) {
+    const k = cfgKey(f.chosenCfg);
+    const ex = selectionCounts.get(k);
+    if (ex) ex.count += 1;
+    else selectionCounts.set(k, { count: 1, cfg: f.chosenCfg });
+  }
+  const chosenConfigs = [...selectionCounts.values()]
+    .sort((a, b) => b.count - a.count)
+    .map((x) => ({ cfg: x.cfg, selected: x.count }));
+
+  return {
+    folds: folds.length,
+    objective: BACKTEST_OBJECTIVE,
+    outOfSample: aggregatedTest
+      ? { ...aggregatedTest, score: scoreMetrics(aggregatedTest) }
+      : null,
+    chosenConfigs,
+    bySeason: folds.map((f) => ({
+      holdout: f.holdout,
+      chosenCfg: f.chosenCfg,
+      trainScore: f.trainScore,
+      testScore: f.testScore,
+      test: {
+        matches: f.testMetrics.matches,
+        logLoss: f.testMetrics.logLoss,
+        brier: f.testMetrics.brier,
+        hitRate: f.testMetrics.hitRate,
+        balancedHitRate: f.testMetrics.balancedHitRate,
+        ece: f.testMetrics.ece,
+        rankMae: f.testMetrics.rankMae,
+        spearman: f.testMetrics.spearman,
+        pairwiseAcc: f.testMetrics.pairwiseAcc,
+        top3Hit: f.testMetrics.top3Hit,
+      }
+    })),
+  };
+}
+
+function runChronoTrainTest(results, seasonFiles, testSeasonCount) {
+  if (!Array.isArray(seasonFiles) || seasonFiles.length < 2) return null;
+  const n = seasonFiles.length;
+  const testN = Math.max(1, Math.min(n - 1, testSeasonCount));
+  const trainFiles = seasonFiles.slice(0, n - testN);
+  const testFiles = seasonFiles.slice(n - testN);
+
+  let bestTrain = null;
+  let bestTrainScore = Number.POSITIVE_INFINITY;
+  let bestTrainMetrics = null;
+
+  for (const row of results) {
+    const trainAgg = aggregateSeasonMetrics(trainFiles.map((f) => row._bySeason[f]).filter(Boolean));
+    if (!trainAgg) continue;
+    const trainScore = scoreMetrics(trainAgg);
+    if (trainScore < bestTrainScore) {
+      bestTrain = row;
+      bestTrainScore = trainScore;
+      bestTrainMetrics = trainAgg;
+    }
+  }
+  if (!bestTrain || !bestTrainMetrics) return null;
+
+  const testAgg = aggregateSeasonMetrics(testFiles.map((f) => bestTrain._bySeason[f]).filter(Boolean));
+  if (!testAgg) return null;
+
+  return {
+    mode: 'chronological',
+    trainSeasons: trainFiles,
+    testSeasons: testFiles,
+    chosenCfg: bestTrain.cfg,
+    train: { ...bestTrainMetrics, score: scoreMetrics(bestTrainMetrics) },
+    test: { ...testAgg, score: scoreMetrics(testAgg) },
+  };
+}
+
+function runWalkForward(results, seasonFiles, minTrainSeasons, testHorizon, step) {
+  if (!Array.isArray(seasonFiles) || seasonFiles.length < (minTrainSeasons + testHorizon)) return null;
+  const n = seasonFiles.length;
+  const folds = [];
+
+  for (let trainEnd = minTrainSeasons; trainEnd <= (n - testHorizon); trainEnd += step) {
+    const trainFiles = seasonFiles.slice(0, trainEnd);
+    const testFiles = seasonFiles.slice(trainEnd, trainEnd + testHorizon);
+    if (!trainFiles.length || !testFiles.length) continue;
+
+    let bestTrain = null;
+    let bestTrainScore = Number.POSITIVE_INFINITY;
+    let bestTrainMetrics = null;
+    for (const row of results) {
+      const trainAgg = aggregateSeasonMetrics(trainFiles.map((f) => row._bySeason[f]).filter(Boolean));
+      if (!trainAgg) continue;
+      const trainScore = scoreMetrics(trainAgg);
+      if (trainScore < bestTrainScore) {
+        bestTrain = row;
+        bestTrainScore = trainScore;
+        bestTrainMetrics = trainAgg;
+      }
+    }
+    if (!bestTrain || !bestTrainMetrics) continue;
+
+    const testAgg = aggregateSeasonMetrics(testFiles.map((f) => bestTrain._bySeason[f]).filter(Boolean));
+    if (!testAgg) continue;
+
+    folds.push({
+      trainSeasons: trainFiles,
+      testSeasons: testFiles,
+      chosenCfg: bestTrain.cfg,
+      train: { ...bestTrainMetrics, score: scoreMetrics(bestTrainMetrics) },
+      test: { ...testAgg, score: scoreMetrics(testAgg) },
+    });
+  }
+
+  if (!folds.length) return null;
+  const outOfSample = aggregatePublicMetrics(folds.map((f) => f.test));
+  const inSample = aggregatePublicMetrics(folds.map((f) => f.train));
+  const selectionCounts = new Map();
+  for (const f of folds) {
+    const k = cfgKey(f.chosenCfg);
+    const ex = selectionCounts.get(k);
+    if (ex) ex.count += 1;
+    else selectionCounts.set(k, { count: 1, cfg: f.chosenCfg });
+  }
+  const chosenConfigs = [...selectionCounts.values()]
+    .sort((a, b) => b.count - a.count)
+    .map((x) => ({ cfg: x.cfg, selected: x.count }));
+
+  return {
+    mode: 'walk_forward',
+    minTrainSeasons,
+    testHorizon,
+    step,
+    folds: folds.length,
+    objective: BACKTEST_OBJECTIVE,
+    inSample: inSample ? { ...inSample, score: scoreMetrics(inSample) } : null,
+    outOfSample: outOfSample ? { ...outOfSample, score: scoreMetrics(outOfSample) } : null,
+    chosenConfigs,
+    byFold: folds,
+  };
 }
 
 function main() {
@@ -428,82 +788,20 @@ function main() {
 
   for (let i = 0; i < combos.length; i += 1) {
     const cfg = combos[i];
-    let matches = 0;
-    let llSum = 0;
-    let brierSum = 0;
-    let hitSum = 0;
-    const aggClassTotal = { H: 0, D: 0, A: 0 };
-    const aggClassHit = { H: 0, D: 0, A: 0 };
-    const aggEceCount = Array.from({ length: ECE_BINS }, () => 0);
-    const aggEceConfSum = Array.from({ length: ECE_BINS }, () => 0);
-    const aggEceAccSum = Array.from({ length: ECE_BINS }, () => 0);
-    let rankMaeSum = 0;
-    let spearmanSum = 0;
-    let pairwiseSum = 0;
-    let top3HitSum = 0;
-    let seasonCount = 0;
+    const bySeason = {};
     for (const s of seasons) {
       const m = evaluateSeason(s.season, cfg);
-      if (m.matches === 0) continue;
-      matches += m.matches;
-      llSum += m.logLoss * m.matches;
-      brierSum += m.brier * m.matches;
-      hitSum += m.hitRate * m.matches;
-      aggClassTotal.H += m.classTotal.H;
-      aggClassTotal.D += m.classTotal.D;
-      aggClassTotal.A += m.classTotal.A;
-      aggClassHit.H += m.classHit.H;
-      aggClassHit.D += m.classHit.D;
-      aggClassHit.A += m.classHit.A;
-      for (let bi = 0; bi < ECE_BINS; bi += 1) {
-        aggEceCount[bi] += m.eceBins.count[bi];
-        aggEceConfSum[bi] += m.eceBins.confSum[bi];
-        aggEceAccSum[bi] += m.eceBins.accSum[bi];
-      }
-      rankMaeSum += m.rankMae;
-      spearmanSum += m.spearman;
-      pairwiseSum += m.pairwiseAcc;
-      top3HitSum += m.top3Hit;
-      seasonCount += 1;
+      if (m.matches > 0) bySeason[s.file] = m;
     }
-    if (matches === 0 || seasonCount === 0) continue;
-
-    const classRates = ['H', 'D', 'A']
-      .filter((k) => aggClassTotal[k] > 0)
-      .map((k) => aggClassHit[k] / aggClassTotal[k]);
-    const balancedHitRate = classRates.length
-      ? classRates.reduce((a, b) => a + b, 0) / classRates.length
-      : 0;
-
-    let ece = 0;
-    for (let bi = 0; bi < ECE_BINS; bi += 1) {
-      if (!aggEceCount[bi]) continue;
-      const conf = aggEceConfSum[bi] / aggEceCount[bi];
-      const acc = aggEceAccSum[bi] / aggEceCount[bi];
-      ece += (aggEceCount[bi] / matches) * Math.abs(acc - conf);
-    }
+    const agg = aggregateSeasonMetrics(Object.values(bySeason));
+    if (!agg) continue;
 
     const row = {
       cfg,
-      matches,
-      logLoss: llSum / matches,
-      brier: brierSum / matches,
-      hitRate: hitSum / matches,
-      balancedHitRate,
-      ece,
-      rankMae: rankMaeSum / seasonCount,
-      spearman: spearmanSum / seasonCount,
-      pairwiseAcc: pairwiseSum / seasonCount,
-      top3Hit: top3HitSum / seasonCount,
+      ...agg,
+      _bySeason: bySeason,
     };
-    row.score =
-      row.logLoss +
-      (0.10 * row.rankMae) +
-      (0.35 * row.ece) -
-      (0.03 * row.balancedHitRate) -
-      (0.02 * row.pairwiseAcc) -
-      (0.02 * row.spearman) -
-      (0.015 * row.top3Hit);
+    row.score = scoreMetrics(row);
     results.push(row);
     if ((i + 1) % 10 === 0 || i + 1 === combos.length) {
       process.stdout.write(`evaluated ${i + 1}/${combos.length}\r`);
@@ -513,18 +811,28 @@ function main() {
   results.sort((a, b) => a.score - b.score);
   const best = results[0];
   if (!best) throw new Error('Backtest produced no results.');
+  const loo = runLeaveOneSeasonOut(results, seasons.map((s) => s.file));
+  const chrono = runChronoTrainTest(results, seasons.map((s) => s.file), TRAIN_TEST_TEST_SEASONS);
+  const walkForward = runWalkForward(results, seasons.map((s) => s.file), WF_MIN_TRAIN_SEASONS, WF_TEST_HORIZON, WF_STEP);
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const report = {
     generatedAt: new Date().toISOString(),
     seasons: seasons.map((s) => s.file),
-    objective: 'min(logLoss + 0.10*rankMae + 0.35*ECE - 0.03*BalancedHit - 0.02*Pairwise - 0.02*Spearman - 0.015*Top3Hit)',
+    objective: BACKTEST_OBJECTIVE,
     minRoundRank: MIN_ROUND_RANK,
     maxRoundRank: MAX_ROUND_RANK,
     tried: results.length,
-    best,
-    top10: results.slice(0, 10),
+    best: publicResultRow(best),
+    top10: results.slice(0, 10).map(publicResultRow),
+    leaveOneSeasonOut: loo,
+    trainTestSplit: chrono,
+    walkForward,
     defaults: DEFAULT_MODEL_CONFIG,
+    momentumDefaults: {
+      weight: 0,
+      window: 5,
+    },
   };
   fs.writeFileSync(OUT_REPORT_JSON, JSON.stringify(report, null, 2));
   fs.writeFileSync(OUT_MODEL_CONFIG, JSON.stringify(best.cfg, null, 2));
@@ -535,6 +843,7 @@ function main() {
   lines.push(`Generated: ${report.generatedAt}`);
   lines.push(`Seasons: ${report.seasons.length}`);
   lines.push(`Objective: ${report.objective}`);
+  lines.push(`Ranking rounds for rank metrics: ${MIN_ROUND_RANK}-${MAX_ROUND_RANK}`);
   lines.push('');
   lines.push('## Best Config');
   lines.push('');
@@ -555,11 +864,59 @@ function main() {
   lines.push('');
   lines.push('## Top 10');
   lines.push('');
-  lines.push('| # | HomeAdv | Form | Tilt | Cap | LogLoss | Brier | HitRate | BalancedHit | ECE | Spearman | Pairwise | Top3Hit | RankMAE | Score |');
-  lines.push('|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+  lines.push('| # | HomeAdv | Form | Tilt | Cap | MomW | MomN | LogLoss | Brier | HitRate | BalancedHit | ECE | Spearman | Pairwise | Top3Hit | RankMAE | Score |');
+  lines.push('|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   report.top10.forEach((r, i) => {
-    lines.push(`| ${i + 1} | ${r.cfg.homeAdv.toFixed(2)} | ${r.cfg.formWeight.toFixed(2)} | ${r.cfg.powerTilt.toFixed(2)} | ${r.cfg.xgRatioCap.toFixed(2)} | ${r.logLoss.toFixed(4)} | ${r.brier.toFixed(4)} | ${(r.hitRate * 100).toFixed(1)}% | ${(r.balancedHitRate * 100).toFixed(1)}% | ${r.ece.toFixed(4)} | ${r.spearman.toFixed(3)} | ${(r.pairwiseAcc * 100).toFixed(1)}% | ${(r.top3Hit * 100).toFixed(1)}% | ${r.rankMae.toFixed(3)} | ${r.score.toFixed(4)} |`);
+    lines.push(`| ${i + 1} | ${r.cfg.homeAdv.toFixed(2)} | ${r.cfg.formWeight.toFixed(2)} | ${r.cfg.powerTilt.toFixed(2)} | ${r.cfg.xgRatioCap.toFixed(2)} | ${toNum(r.cfg.momentumWeight, 0).toFixed(2)} | ${Math.floor(toNum(r.cfg.momentumWindow, 5))} | ${r.logLoss.toFixed(4)} | ${r.brier.toFixed(4)} | ${(r.hitRate * 100).toFixed(1)}% | ${(r.balancedHitRate * 100).toFixed(1)}% | ${r.ece.toFixed(4)} | ${r.spearman.toFixed(3)} | ${(r.pairwiseAcc * 100).toFixed(1)}% | ${(r.top3Hit * 100).toFixed(1)}% | ${r.rankMae.toFixed(3)} | ${r.score.toFixed(4)} |`);
   });
+  if (report.leaveOneSeasonOut?.outOfSample) {
+    const cv = report.leaveOneSeasonOut.outOfSample;
+    lines.push('');
+    lines.push('## Leave-One-Season-Out (Out-of-Sample)');
+    lines.push('');
+    lines.push(`- Folds: ${report.leaveOneSeasonOut.folds}`);
+    lines.push(`- LogLoss: ${cv.logLoss.toFixed(4)}`);
+    lines.push(`- Brier: ${cv.brier.toFixed(4)}`);
+    lines.push(`- Top-1 Trefferquote (roh): ${(cv.hitRate * 100).toFixed(1)}%`);
+    lines.push(`- Balanced Trefferquote: ${(cv.balancedHitRate * 100).toFixed(1)}%`);
+    lines.push(`- ECE (Kalibrierung): ${cv.ece.toFixed(4)}`);
+    lines.push(`- Spearman (Tabellenrang): ${cv.spearman.toFixed(3)}`);
+    lines.push(`- Pairwise-Order-Accuracy: ${(cv.pairwiseAcc * 100).toFixed(1)}%`);
+    lines.push(`- Top3-Set-Hit: ${(cv.top3Hit * 100).toFixed(1)}%`);
+    lines.push(`- Rank MAE: ${cv.rankMae.toFixed(3)}`);
+    lines.push(`- Score: ${cv.score.toFixed(4)}`);
+    lines.push('');
+    lines.push('Most selected configs in folds:');
+    for (const c of report.leaveOneSeasonOut.chosenConfigs.slice(0, 5)) {
+      lines.push(`- ${c.selected}x -> homeAdv=${c.cfg.homeAdv.toFixed(2)}, form=${c.cfg.formWeight.toFixed(2)}, tilt=${c.cfg.powerTilt.toFixed(2)}, cap=${c.cfg.xgRatioCap.toFixed(2)}`);
+    }
+  }
+  if (report.trainTestSplit?.test) {
+    const tt = report.trainTestSplit;
+    const tr = tt.train;
+    const te = tt.test;
+    lines.push('');
+    lines.push('## Train/Test Split (Chronologisch)');
+    lines.push('');
+    lines.push(`- Train-Saisons: ${tt.trainSeasons.length} (${tt.trainSeasons[0]} .. ${tt.trainSeasons[tt.trainSeasons.length - 1]})`);
+    lines.push(`- Test-Saisons: ${tt.testSeasons.length} (${tt.testSeasons[0]} .. ${tt.testSeasons[tt.testSeasons.length - 1]})`);
+    lines.push(`- Gewählte Konfiguration (auf Train): homeAdv=${tt.chosenCfg.homeAdv.toFixed(2)}, form=${tt.chosenCfg.formWeight.toFixed(2)}, tilt=${tt.chosenCfg.powerTilt.toFixed(2)}, cap=${tt.chosenCfg.xgRatioCap.toFixed(2)}, momW=${toNum(tt.chosenCfg.momentumWeight, 0).toFixed(2)}, momN=${Math.floor(toNum(tt.chosenCfg.momentumWindow, 5))}`);
+    lines.push(`- Train-Score: ${tr.score.toFixed(4)} | Test-Score: ${te.score.toFixed(4)}`);
+    lines.push(`- Test LogLoss: ${te.logLoss.toFixed(4)} | Brier: ${te.brier.toFixed(4)} | BalancedHit: ${(te.balancedHitRate * 100).toFixed(1)}% | ECE: ${te.ece.toFixed(4)} | RankMAE: ${te.rankMae.toFixed(3)}`);
+  }
+  if (report.walkForward?.outOfSample) {
+    const wf = report.walkForward;
+    const te = wf.outOfSample;
+    lines.push('');
+    lines.push('## Walk-Forward Validation');
+    lines.push('');
+    lines.push(`- Folds: ${wf.folds} | minTrain=${wf.minTrainSeasons}, horizon=${wf.testHorizon}, step=${wf.step}`);
+    lines.push(`- Out-of-sample Score: ${te.score.toFixed(4)} | LogLoss: ${te.logLoss.toFixed(4)} | Brier: ${te.brier.toFixed(4)} | BalancedHit: ${(te.balancedHitRate * 100).toFixed(1)}% | ECE: ${te.ece.toFixed(4)} | RankMAE: ${te.rankMae.toFixed(3)}`);
+    lines.push('Häufigste Konfigurationen über Folds:');
+    for (const c of wf.chosenConfigs.slice(0, 5)) {
+      lines.push(`- ${c.selected}x -> homeAdv=${c.cfg.homeAdv.toFixed(2)}, form=${c.cfg.formWeight.toFixed(2)}, tilt=${c.cfg.powerTilt.toFixed(2)}, cap=${c.cfg.xgRatioCap.toFixed(2)}, momW=${toNum(c.cfg.momentumWeight, 0).toFixed(2)}, momN=${Math.floor(toNum(c.cfg.momentumWindow, 5))}`);
+    }
+  }
   lines.push('');
   lines.push(`Saved \`${path.relative(ROOT, OUT_MODEL_CONFIG)}\` for runtime usage.`);
   fs.writeFileSync(OUT_REPORT_MD, `${lines.join('\n')}\n`);

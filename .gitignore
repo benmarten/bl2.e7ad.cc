@@ -4,3 +4,4 @@ node_modules/
 npm-debug.log*
 data/current-season/*.raw.json
 data/current-season/refresh-state.json
+.claude/

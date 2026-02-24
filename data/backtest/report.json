@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-02-24T16:29:23.141Z",
+  "generatedAt": "2026-02-24T17:35:36.621Z",
   "seasons": [
     "2bundesliga-1993-1994.json",
     "2bundesliga-1994-1995.json",
@@ -2290,10 +2290,10 @@
     ]
   },
   "defaults": {
-    "homeAdv": 1.12,
-    "formWeight": 0.8,
-    "powerTilt": 0.08,
-    "xgRatioCap": 2
+    "homeAdv": 1.15,
+    "formWeight": 0.55,
+    "powerTilt": 0.04,
+    "xgRatioCap": 1.6
   },
   "momentumDefaults": {
     "weight": 0,

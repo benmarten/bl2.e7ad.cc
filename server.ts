@@ -35,6 +35,7 @@ const PI_LEVELS = [80, 90, 95];
 const REFRESH_TOKEN = String(process.env.REFRESH_TOKEN || '');
 const SNAPSHOT_SIMS = Number(process.env.SNAPSHOT_SIMS || 3000);
 const REFRESH_SUMMARY_SIMS = Number(process.env.REFRESH_SUMMARY_SIMS || 30000);
+const LIVE_COMPUTE_CACHE_MAX = Number(process.env.LIVE_COMPUTE_CACHE_MAX || 300);
 
 const TEAM_ICON_FALLBACKS = {
   'fc schalke 04': 'https://derivates.kicker.de/image/fetch/w_30%2Ch_30%2Cc_fit%2Cq_auto:best/https://mediadb.kicker.de/2009/fussball/vereine/xxl/2.png',
@@ -80,6 +81,7 @@ const TEAM_COLOR_OVERRIDES = {
 const FORCE_FALLBACK_ICON_TEAMS = new Set(['sv elversberg', 'arminia bielefeld']);
 
 let refreshRunning = false;
+const LIVE_COMPUTE_CACHE = new Map();
 
 function berlinNowParts(now = new Date()) {
   const dtf = new Intl.DateTimeFormat('en-GB', {
@@ -221,6 +223,7 @@ function runRefresh(reason = 'scheduled') {
     });
 
     if (ok) {
+      LIVE_COMPUTE_CACHE.clear();
       console.log(`[refresh] success ${finishedAt}`);
     } else {
       console.error(`[refresh] failed ${finishedAt}\n${stderr || error.message}`);
@@ -279,6 +282,48 @@ function piBounds(level) {
   const l = PI_LEVELS.includes(n) ? n : 95;
   const alpha = (1 - (l / 100)) / 2;
   return { level: l, lowQ: alpha, highQ: 1 - alpha };
+}
+
+function hashSeed(input) {
+  const s = String(input || '');
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i += 1) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let t = (seed >>> 0) || 1;
+  return function next() {
+    t += 0x6D2B79F5;
+    let x = Math.imul(t ^ (t >>> 15), 1 | t);
+    x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function withSeededRandom(seedKey, fn) {
+  const prevRandom = Math.random;
+  const rand = mulberry32(hashSeed(seedKey));
+  Math.random = () => rand();
+  try {
+    return fn();
+  } finally {
+    Math.random = prevRandom;
+  }
+}
+
+function getCachedLiveCompute(cacheKey, computeFn) {
+  if (LIVE_COMPUTE_CACHE.has(cacheKey)) return LIVE_COMPUTE_CACHE.get(cacheKey);
+  const value = computeFn();
+  LIVE_COMPUTE_CACHE.set(cacheKey, value);
+  if (LIVE_COMPUTE_CACHE.size > LIVE_COMPUTE_CACHE_MAX) {
+    const oldest = LIVE_COMPUTE_CACHE.keys().next().value;
+    LIVE_COMPUTE_CACHE.delete(oldest);
+  }
+  return value;
 }
 
 function rankCurrentTable(tableRows) {
@@ -671,7 +716,7 @@ function sortStandingRows(rows) {
 }
 
 function scenarioSimulation(currentTable, fixtures, allFixtures, selectedTeam, scenario, overrideMap = null, sims = SCENARIO_SIMS, lowQ = 0.025, highQ = 0.975) {
-  if (!selectedTeam || !scenario) return null;
+  if (!selectedTeam || !scenario || scenario === 'none') return null;
   const strengths = buildTeamStrengths(currentTable, allFixtures);
   const teams = currentTable.map((t) => ({ ...t }));
   const teamNames = teams.map((t) => t.team);
@@ -1067,6 +1112,7 @@ function getProjectedPositionHistory(currentTable, allFixtures, startMd, selecte
 }
 
 function getSelectedTeamPIByMatchday(currentTable, allFixtures, selectedTeam, startMd, scenario = null, applyScenario = false, overrideMap = null, sims = 1500, lowQ = 0.025, highQ = 0.975) {
+  if (!selectedTeam) return { pLow: new Map(), pHigh: new Map(), maxMd: Math.max(34, startMd || 0) };
   const teams = currentTable.map((t) => t.team);
   const fxs = canonicalizeAllFixtures(allFixtures, teams).filter((f) => f.round > startMd);
   const byRound = groupFixturesByRound(fxs);
@@ -1195,12 +1241,43 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
     overrideMap.size > 0 ||
     snapshotFilter !== 'current'
   );
-  const liveSummary = shouldUseLiveSummary
-    ? simulateSummaryFromSnapshot(currentTable || [], remainingFixtures || [], selectedTeam, scenario, overrideMap, SNAPSHOT_SIMS, lowQ, highQ)
-    : null;
-  const rowsSource = liveSummary || rows;
+  const overrideEntriesSorted = toOverrideEntries(overrideMap).sort();
+  const simKey = JSON.stringify({
+    generatedAt,
+    selectedTeam: selectedTeam || '',
+    scenario: scenario || '',
+    snapshotFilter: snapshotFilter || 'current',
+    pi,
+    overrides: overrideEntriesSorted,
+    table: (currentTable || []).map((t) => [t.team, Number(t.played || 0), Number(t.points || 0), Number(t.gf || 0), Number(t.ga || 0)]),
+    remainingCount: Array.isArray(remainingFixtures) ? remainingFixtures.length : 0,
+  });
+  const liveComputed = getCachedLiveCompute(simKey, () => withSeededRandom(simKey, () => {
+    const liveSummary = shouldUseLiveSummary
+      ? simulateSummaryFromSnapshot(currentTable || [], remainingFixtures || [], selectedTeam, scenario, overrideMap, SNAPSHOT_SIMS, lowQ, highQ)
+      : null;
+    const upcomingMatchesAll = getNextMatchPredictions(currentTable || [], remainingFixtures || [], allFixtures || [], selectedTeam, scenario, true, overrideMap);
+    const scenarioResult = scenarioSimulation(currentTable || [], remainingFixtures || [], allFixtures || [], selectedTeam, scenario, overrideMap, SCENARIO_SIMS, lowQ, highQ);
+    const actualHist = getActualPositionHistory(currentTable || [], allFixtures || []);
+    const snapshotMd = snapshotFilter === 'current' ? (actualHist.currentMd || 0) : Number(snapshotFilter);
+    const projectionStartMd = Number.isInteger(snapshotMd) && snapshotMd >= 0 ? snapshotMd : (actualHist.currentMd || 0);
+    const projectedHist = getProjectedPositionHistory(currentTable || [], allFixtures || [], projectionStartMd, selectedTeam, scenario, true, overrideMap);
+    const piHist = getSelectedTeamPIByMatchday(currentTable || [], allFixtures || [], selectedTeam, projectionStartMd, scenario, true, overrideMap, 1500, lowQ, highQ);
+    const outlookHist = getSelectedTeamOutlookByMatchday(currentTable || [], allFixtures || [], selectedTeam, projectionStartMd, scenario, true, overrideMap, 1200);
+    return {
+      liveSummary,
+      upcomingMatchesAll,
+      scenarioResult,
+      actualHist,
+      projectionStartMd,
+      projectedHist,
+      piHist,
+      outlookHist,
+    };
+  }));
+  const rowsSource = liveComputed.liveSummary || rows;
   const snapshotMdLimit = snapshotFilter === 'current' ? null : Number(snapshotFilter);
-  const upcomingMatchesAll = getNextMatchPredictions(currentTable || [], remainingFixtures || [], allFixtures || [], selectedTeam, scenario, true, overrideMap);
+  const upcomingMatchesAll = liveComputed.upcomingMatchesAll;
   const playedTeamMatches = selectedTeam
     ? getNextMatchPredictions(currentTable || [], allFixtures || [], allFixtures || [], selectedTeam, scenario, false, null)
       .filter((m) => {
@@ -1223,12 +1300,11 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
     return byTeam && byMd;
   }).slice(0, 60);
 
-  const actualHist = getActualPositionHistory(currentTable || [], allFixtures || []);
-  const snapshotMd = snapshotFilter === 'current' ? (actualHist.currentMd || 0) : Number(snapshotFilter);
-  const projectionStartMd = Number.isInteger(snapshotMd) && snapshotMd >= 0 ? snapshotMd : (actualHist.currentMd || 0);
-  const projectedHist = getProjectedPositionHistory(currentTable || [], allFixtures || [], projectionStartMd, selectedTeam, scenario, true, overrideMap);
-  const piHist = getSelectedTeamPIByMatchday(currentTable || [], allFixtures || [], selectedTeam, projectionStartMd, scenario, true, overrideMap, 1500, lowQ, highQ);
-  const outlookHist = getSelectedTeamOutlookByMatchday(currentTable || [], allFixtures || [], selectedTeam, projectionStartMd, scenario, true, overrideMap, 1200);
+  const actualHist = liveComputed.actualHist;
+  const projectionStartMd = liveComputed.projectionStartMd;
+  const projectedHist = liveComputed.projectedHist;
+  const piHist = liveComputed.piHist;
+  const outlookHist = liveComputed.outlookHist;
   const maxMd = Math.max(34, projectionStartMd, projectedHist.maxMd || 34, piHist.maxMd || 34, outlookHist.maxMd || 34);
   const finalProjectedMap = projectedHist.byMd.get(maxMd) || new Map();
 
@@ -1625,7 +1701,7 @@ function renderPage(summaryDoc, state, currentTable, remainingFixtures, allFixtu
     })
     .join('');
 
-  const scenarioResult = scenarioSimulation(currentTable || [], remainingFixtures || [], allFixtures || [], selectedTeam, scenario, overrideMap, SCENARIO_SIMS, lowQ, highQ);
+  const scenarioResult = liveComputed.scenarioResult;
   const scenarioOptions = [
     { value: 'none', label: 'Kein Override (Basis)' },
     { value: 'win_all', label: scenarioLabel('win_all') },
